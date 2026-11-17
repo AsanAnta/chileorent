@@ -43,8 +43,34 @@ $id     = $_GET['id'] ?? null;
 // 3. Router: Menginisialisasi Controller
 $controller = new ChileorentController();
 
-// 4. Dispatcher: Menjalankan Method Controller Sesuai Request (index, show, process)
+// 4. Dispatcher: Menjalankan Method Controller Sesuai Request
 switch ($action) {
+    // Pertemuan 9: CRUD Program Management
+    case 'crud':
+        $controller->crudIndex();
+        break;
+
+    case 'create':
+        $controller->crudCreate();
+        break;
+
+    case 'store':
+        $controller->crudStore();
+        break;
+
+    case 'edit':
+        $controller->crudEdit($id);
+        break;
+
+    case 'update':
+        $controller->crudUpdate($id);
+        break;
+
+    case 'destroy':
+        $controller->crudDestroy($id);
+        break;
+
+    // Pertemuan 7: Native MVC Actions
     case 'show':
         $controller->show($id);
         break;

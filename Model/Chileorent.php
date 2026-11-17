@@ -482,4 +482,115 @@ class Chileorent
     {
         return "Rp " . number_format($nominal, 0, ',', '.');
     }
+
+    /**
+     * ==============================================================================
+     * PERTEMUAN 9: DATABASE PERSISTENCE LAYER FOR CRUD PROGRAM MANAGEMENT
+     * TASK 01 & TASK 02: DATABASE & ELOQUENT DATA OPERATIONS
+     * ==============================================================================
+     */
+    private string $programsDbFile = __DIR__ . '/../data/programs.json';
+
+    /**
+     * READ: Mengambil seluruh program dari database
+     */
+    public function getDatabasePrograms(): array
+    {
+        if (file_exists($this->programsDbFile)) {
+            $json = file_get_contents($this->programsDbFile);
+            $data = json_decode($json, true);
+            if (is_array($data)) {
+                return $data;
+            }
+        }
+        return [];
+    }
+
+    /**
+     * READ (Single): Mengambil satu program berdasarkan ID (Program::find($id))
+     */
+    public function getDatabaseProgramById(int|string $id): ?array
+    {
+        $programs = $this->getDatabasePrograms();
+        foreach ($programs as $item) {
+            if ((string)$item['id'] === (string)$id) {
+                return $item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * CREATE: Menyimpan program baru ke database (Program::create($data))
+     */
+    public function createDatabaseProgram(array $data): array
+    {
+        $programs = $this->getDatabasePrograms();
+        
+        $newId = 1;
+        foreach ($programs as $item) {
+            if (isset($item['id']) && (int)$item['id'] >= $newId) {
+                $newId = (int)$item['id'] + 1;
+            }
+        }
+
+        $now = date('Y-m-d H:i:s');
+        $newItem = [
+            'id'         => $newId,
+            'nama'       => trim($data['nama'] ?? 'Program Baru'),
+            'deskripsi'  => trim($data['deskripsi'] ?? ''),
+            'created_at' => $now,
+            'updated_at' => $now
+        ];
+
+        $programs[] = $newItem;
+        file_put_contents($this->programsDbFile, json_encode($programs, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        return $newItem;
+    }
+
+    /**
+     * UPDATE: Memperbarui data program di database ($program->update($data))
+     */
+    public function updateDatabaseProgram(int|string $id, array $data): bool
+    {
+        $programs = $this->getDatabasePrograms();
+        $updated  = false;
+
+        foreach ($programs as &$item) {
+            if ((string)$item['id'] === (string)$id) {
+                $item['nama']       = trim($data['nama'] ?? $item['nama']);
+                $item['deskripsi']  = trim($data['deskripsi'] ?? $item['deskripsi']);
+                $item['updated_at'] = date('Y-m-d H:i:s');
+                $updated            = true;
+                break;
+            }
+        }
+
+        if ($updated) {
+            file_put_contents($this->programsDbFile, json_encode($programs, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        }
+
+        return $updated;
+    }
+
+    /**
+     * DELETE: Menghapus program dari database ($program->delete())
+     */
+    public function deleteDatabaseProgram(int|string $id): bool
+    {
+        $programs = $this->getDatabasePrograms();
+        $initialCount = count($programs);
+
+        $filtered = array_values(array_filter($programs, function ($item) use ($id) {
+            return (string)$item['id'] !== (string)$id;
+        }));
+
+        if (count($filtered) !== $initialCount) {
+            file_put_contents($this->programsDbFile, json_encode($filtered, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+            return true;
+        }
+
+        return false;
+    }
 }

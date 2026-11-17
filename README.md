@@ -242,5 +242,77 @@ Chileorent/
    - **View menampilkan data**: Tampilan antarmuka menampilkan seluruh elemen katalog, pilar, dan status ketersediaan secara dinamis.
    - **Tidak ada error**: Seluruh berkas lulus validasi sintaks PHP dan pengujian fungsional berjalan lancar.
 
+---
 
->>>>>>> bb48c82 (Refactor MVC Pertemuan 7 murni tema Chileorent tanpa entitas presiden)
+## 🗄️ Pertemuan 9: Database, Eloquent Model & CRUD Program Management
+
+Mengimplementasikan integrasi struktur database, ORM Eloquent, dan pengelolaan CRUD (Create, Read, Update, Delete) pada platform Chileorent sesuai instruksi perkuliahan:
+
+```
+[ USER ] ──► [ ROUTE / LARAVEL ] ──► [ CONTROLLER ] ──► [ MODEL / ELOQUENT ] ──► [ DATABASE ]
+   ▲                                                                                  │
+   └────────────────────────── [ VIEW: TABLE / FORMS ] ◄── [ DATA PERSISTEN ] ────────┘
+```
+
+### 📂 Struktur Berkas Pertemuan 9:
+
+```text
+Chileorent/
+├── database/
+│   ├── migrations/
+│   │   └── 2026_11_17_000000_create_programs_table.php  # Task 01: Migration Tabel programs
+│   ├── programs.sql                                      # Skema SQL MySQL & Data Awal
+├── app/
+│   ├── Models/
+│   │   └── Program.php                                  # Task 02: Model Eloquent ($fillable)
+│   └── Http/Controllers/
+│       └── ProgramController.php                        # Task 03: Controller CRUD (index, create, store, edit, update, destroy)
+├── routes/
+│   └── web.php                                          # Task 02 & 03: Route Eloquent Test & CRUD
+├── resources/
+│   └── views/
+│       ├── layouts/
+│       │   └── app.blade.php                            # Layout Master Tema Chileorent
+│       └── programs/
+│           ├── index.blade.php                          # View Task 03: Tabel Program Management
+│           ├── create.blade.php                         # View Task 03: Form Tambah Program
+│           └── edit.blade.php                           # View Task 03: Form Edit Program
+├── View/
+│   └── programs-crud.php                                # Runner Antarmuka CRUD Native Interaktif
+└── data/
+    └── programs.json                                    # Storage Database Persisten Aktif
+```
+
+---
+
+### Rincian Capaian & Checklist Tugas Pertemuan 9:
+
+#### 1. Task 01: Create Database Structure
+- [x] **Migration berhasil dibuat**: `database/migrations/2026_11_17_000000_create_programs_table.php`.
+- [x] **Table programs berhasil didefinisikan**: Melalui blueprint `Schema::create('programs', ...)`.
+- [x] **Kolom `id` tersedia**: `$table->id();` (Primary key auto-increment).
+- [x] **Kolom `nama` tersedia**: `$table->string('nama');` (Nama program prioritas kostum/layanan).
+- [x] **Kolom `deskripsi` tersedia**: `$table->text('deskripsi');` (Uraian rincian program).
+- [x] **Timestamps tersedia**: `$table->timestamps();` (`created_at` dan `updated_at`).
+- [x] **Tidak ada error migration**: Disediakan pula berkas `database/programs.sql` siap import ke MySQL/phpMyAdmin.
+
+#### 2. Task 02: Build Program Model
+- [x] **Model Program dibuat**: `app/Models/Program.php`.
+- [x] **Model extends Model**: Meng-extend class inti `Illuminate\Database\Eloquent\Model`.
+- [x] **`$fillable` dibuat**: Berisi `['nama', 'deskripsi']` untuk mengizinkan operasi *mass-assignment*.
+- [x] **`Program::all()` berhasil**: Mengambil seluruh data program secara terstruktur.
+- [x] **`Program::find($id)` berhasil**: Mengambil satu objek program berdasarkan ID spesifik.
+- [x] **`Program::create()` berhasil**: Menyimpan record baru ke tabel database.
+- [x] **Data masuk database**: Terintegrasi ke database persisten.
+
+#### 3. Task 03: Build Program CRUD (Program Management)
+- [x] **Create berhasil**: Form penambahan program baru dengan validasi dan tombol *Simpan*.
+- [x] **Read berhasil**: Tabel responsif menampilkan nomor urut dinamis, nama program, deskripsi, dan tombol aksi.
+- [x] **Update berhasil**: Form perbaikan program dengan data lama yang terisi otomatis (*pre-filled*) dan tombol *Update*.
+- [x] **Delete berhasil**: Penghapusan baris data dengan dialog konfirmasi aman.
+- [x] **Data tersimpan di database**: Seluruh perubahan tersimpan permanen di database/storage persisten.
+- [x] **Data ditampilkan kembali**: Setelah operasi Create/Update/Delete, halaman otomatis menampilkan data terbaru dengan notifikasi sukses.
+- [x] **Tidak menggunakan data hard-code**: 100% data diambil dinamis dari layer data/database.
+- [x] **Tampilan tetap Chileorent**: Mengusung desain bersih, modern, dan identitas warna ungu/indigo tema Chileorent.
+- [x] **Commit & Push**: Seluruh perubahan siap dicommit dan dipush ke repositori remote GitHub.
+

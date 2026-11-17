@@ -22,6 +22,9 @@
                 </span>
             </div>
             <div class="flex items-center gap-3 text-[11px] text-indigo-200">
+                <a href="index.php?action=crud" class="px-2 py-0.5 rounded bg-emerald-500 text-white font-bold hover:bg-emerald-400 transition shadow-sm">
+                    ✨ Pertemuan 9: CRUD Database &rarr;
+                </a>
                 <a href="#mvc-architecture" class="underline font-semibold text-amber-300 hover:text-white transition">Lihat Alur MVC &darr;</a>
                 <a href="#program-prioritas" class="underline font-semibold text-white hover:text-indigo-200 transition">Program Prioritas &darr;</a>
             </div>
@@ -195,7 +198,7 @@
                                 <span class="text-xs font-bold text-white uppercase tracking-wider">Uji Method Controller:</span>
                                 <span class="text-[10px] font-mono text-emerald-300">REQUEST &rarr; CONTROLLER</span>
                             </div>
-                            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
                                 <a href="index.php?action=index" class="p-2 rounded-lg bg-indigo-900/80 hover:bg-indigo-800 text-white font-bold border border-indigo-700 transition">
                                     index()
                                     <span class="block text-[10px] font-normal text-indigo-200">Semua Data</span>
@@ -207,6 +210,10 @@
                                 <a href="#form-filter-mvc" class="p-2 rounded-lg bg-amber-500/90 hover:bg-amber-400 text-slate-900 font-bold border border-amber-300 transition">
                                     process()
                                     <span class="block text-[10px] font-normal text-slate-900">Form Filter</span>
+                                </a>
+                                <a href="index.php?action=crud" class="p-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold border border-emerald-400 transition shadow">
+                                    crud()
+                                    <span class="block text-[10px] font-normal text-emerald-100">Task 03 CRUD</span>
                                 </a>
                             </div>
                         </div>

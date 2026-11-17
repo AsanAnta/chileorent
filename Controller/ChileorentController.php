@@ -151,6 +151,152 @@ class ChileorentController
     }
 
     /**
+     * ==============================================================================
+     * PERTEMUAN 9: PROGRAM CRUD MANAGEMENT (TASK 03)
+     * ==============================================================================
+     */
+
+    /**
+     * READ: Menampilkan daftar seluruh program dari database
+     */
+    public function crudIndex(?string $successMessage = null): void
+    {
+        $programs = $this->model->getDatabasePrograms();
+
+        $data = [
+            'controller'     => $this,
+            'model'          => $this->model,
+            'name'           => $this->model->getName(),
+            'period'         => $this->model->getPeriod(),
+            'tagline'        => $this->model->getTagline(),
+            'profile'        => $this->model->getProfile(),
+            'programs'       => $programs,
+            'action'         => 'index',
+            'editProgram'    => null,
+            'successMessage' => $successMessage ?? ($_GET['msg'] ?? null)
+        ];
+
+        $this->renderView(__DIR__ . '/../View/programs-crud.php', $data);
+    }
+
+    /**
+     * CREATE: Menampilkan form tambah program
+     */
+    public function crudCreate(): void
+    {
+        $programs = $this->model->getDatabasePrograms();
+
+        $data = [
+            'controller'     => $this,
+            'model'          => $this->model,
+            'name'           => $this->model->getName(),
+            'period'         => $this->model->getPeriod(),
+            'tagline'        => $this->model->getTagline(),
+            'profile'        => $this->model->getProfile(),
+            'programs'       => $programs,
+            'action'         => 'create',
+            'editProgram'    => null,
+            'successMessage' => null
+        ];
+
+        $this->renderView(__DIR__ . '/../View/programs-crud.php', $data);
+    }
+
+    /**
+     * STORE: Menyimpan program baru ke database
+     */
+    public function crudStore(array $request = []): void
+    {
+        $input = !empty($request) ? $request : $_POST;
+
+        $nama      = trim($input['nama'] ?? '');
+        $deskripsi = trim($input['deskripsi'] ?? '');
+
+        if (!empty($nama) && !empty($deskripsi)) {
+            $this->model->createDatabaseProgram([
+                'nama'      => $nama,
+                'deskripsi' => $deskripsi
+            ]);
+            header("Location: index.php?action=crud&msg=" . urlencode("Program '{$nama}' berhasil disimpan ke database!"));
+            exit;
+        }
+
+        header("Location: index.php?action=crud&msg=" . urlencode("Gagal: Nama dan Deskripsi wajib diisi."));
+        exit;
+    }
+
+    /**
+     * EDIT: Menampilkan form edit program dengan data lama terisi
+     */
+    public function crudEdit(int|string $id): void
+    {
+        $programs    = $this->model->getDatabasePrograms();
+        $editProgram = $this->model->getDatabaseProgramById($id);
+
+        if (!$editProgram) {
+            header("Location: index.php?action=crud&msg=" . urlencode("Program ID #{$id} tidak ditemukan."));
+            exit;
+        }
+
+        $data = [
+            'controller'     => $this,
+            'model'          => $this->model,
+            'name'           => $this->model->getName(),
+            'period'         => $this->model->getPeriod(),
+            'tagline'        => $this->model->getTagline(),
+            'profile'        => $this->model->getProfile(),
+            'programs'       => $programs,
+            'action'         => 'edit',
+            'editProgram'    => $editProgram,
+            'successMessage' => null
+        ];
+
+        $this->renderView(__DIR__ . '/../View/programs-crud.php', $data);
+    }
+
+    /**
+     * UPDATE: Menyimpan perubahan data program ke database
+     */
+    public function crudUpdate(int|string $id, array $request = []): void
+    {
+        $input = !empty($request) ? $request : $_POST;
+
+        $nama      = trim($input['nama'] ?? '');
+        $deskripsi = trim($input['deskripsi'] ?? '');
+
+        if (!empty($nama) && !empty($deskripsi)) {
+            $updated = $this->model->updateDatabaseProgram($id, [
+                'nama'      => $nama,
+                'deskripsi' => $deskripsi
+            ]);
+
+            if ($updated) {
+                header("Location: index.php?action=crud&msg=" . urlencode("Program ID #{$id} berhasil diperbarui di database!"));
+                exit;
+            }
+        }
+
+        header("Location: index.php?action=crud&msg=" . urlencode("Gagal memperbarui program ID #{$id}."));
+        exit;
+    }
+
+    /**
+     * DESTROY: Menghapus program dari database
+     */
+    public function crudDestroy(int|string $id): void
+    {
+        $deleted = $this->model->deleteDatabaseProgram($id);
+
+        if ($deleted) {
+            header("Location: index.php?action=crud&msg=" . urlencode("Program ID #{$id} berhasil dihapus dari database!"));
+            exit;
+        }
+
+        header("Location: index.php?action=crud&msg=" . urlencode("Gagal menghapus program ID #{$id}."));
+        exit;
+    }
+
+    /**
      * Helper Method: Mengirim data ke View
      */
     private function renderView(string $viewPath, array $data = []): void
