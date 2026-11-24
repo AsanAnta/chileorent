@@ -22,8 +22,8 @@
                 </span>
             </div>
             <div class="flex items-center gap-3 text-[11px] text-indigo-200">
-                <a href="index.php?action=crud" class="px-2 py-0.5 rounded bg-emerald-500 text-white font-bold hover:bg-emerald-400 transition shadow-sm">
-                    ✨ Pertemuan 10: CRUD &amp; REST API &rarr;
+                <a href="index.php?action=crud" class="px-3 py-1 rounded-lg bg-emerald-500 text-white font-bold hover:bg-emerald-400 transition shadow-md flex items-center gap-1.5">
+                    <span>🔒</span> Pertemuan 11: JWT Security &amp; CRUD API &rarr;
                 </a>
                 <a href="#mvc-architecture" class="underline font-semibold text-amber-300 hover:text-white transition">Lihat Alur MVC &darr;</a>
                 <a href="#program-prioritas" class="underline font-semibold text-white hover:text-indigo-200 transition">Program Prioritas &darr;</a>
@@ -213,7 +213,7 @@
                                 </a>
                                 <a href="index.php?action=crud" class="p-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold border border-emerald-400 transition shadow">
                                     crud()
-                                    <span class="block text-[10px] font-normal text-emerald-100">Task 03 CRUD</span>
+                                    <span class="block text-[10px] font-normal text-emerald-100">Pertemuan 11 JWT</span>
                                 </a>
                             </div>
                         </div>
