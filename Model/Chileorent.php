@@ -67,6 +67,7 @@ class Chileorent
             ],
             'navigation'         => [
                 ['label' => 'Beranda (MVC)',      'url' => 'index.php',             'active' => true,  'badge' => 'MVC'],
+                ['label' => 'CRUD & REST API',    'url' => 'index.php?action=crud', 'active' => false, 'badge' => 'P10'],
                 ['label' => 'Katalog Sewa',       'url' => 'catalog.html',          'active' => false, 'badge' => ''],
                 ['label' => 'Alih Fungsi Kostum', 'url' => 'alih-fungsi.html',      'active' => false, 'badge' => '(Nego 0-8%)'],
                 ['label' => 'Dashboard Rental',   'url' => 'dashboard-rental.html', 'active' => false, 'badge' => '']
