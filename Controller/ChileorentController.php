@@ -173,7 +173,8 @@ class ChileorentController
             'programs'       => $programs,
             'action'         => 'index',
             'editProgram'    => null,
-            'successMessage' => $successMessage ?? ($_GET['msg'] ?? null)
+            'successMessage' => $successMessage ?? ($_GET['msg'] ?? null),
+            'errorMessage'   => $_GET['error'] ?? null
         ];
 
         $this->renderView(__DIR__ . '/../View/programs-crud.php', $data);
@@ -196,14 +197,15 @@ class ChileorentController
             'programs'       => $programs,
             'action'         => 'create',
             'editProgram'    => null,
-            'successMessage' => null
+            'successMessage' => null,
+            'errorMessage'   => $_GET['error'] ?? null
         ];
 
         $this->renderView(__DIR__ . '/../View/programs-crud.php', $data);
     }
 
     /**
-     * STORE: Menyimpan program baru ke database
+     * STORE: Menyimpan program baru ke database (Task 02: Validasi required|max:100)
      */
     public function crudStore(array $request = []): void
     {
@@ -212,16 +214,30 @@ class ChileorentController
         $nama      = trim($input['nama'] ?? '');
         $deskripsi = trim($input['deskripsi'] ?? '');
 
-        if (!empty($nama) && !empty($deskripsi)) {
-            $this->model->createDatabaseProgram([
-                'nama'      => $nama,
-                'deskripsi' => $deskripsi
-            ]);
-            header("Location: index.php?action=crud&msg=" . urlencode("Program '{$nama}' berhasil disimpan ke database!"));
+        // TASK 02: Validasi input data
+        $errors = [];
+        if ($nama === '') {
+            $errors[] = "Nama wajib diisi.";
+        } elseif (mb_strlen($nama) > 100) {
+            $errors[] = "Nama maksimal 100 karakter.";
+        }
+
+        if ($deskripsi === '') {
+            $errors[] = "Deskripsi wajib diisi.";
+        }
+
+        if (!empty($errors)) {
+            $errMsg = implode(" ", $errors);
+            header("Location: index.php?action=create&error=" . urlencode($errMsg));
             exit;
         }
 
-        header("Location: index.php?action=crud&msg=" . urlencode("Gagal: Nama dan Deskripsi wajib diisi."));
+        $this->model->createDatabaseProgram([
+            'nama'      => $nama,
+            'deskripsi' => $deskripsi
+        ]);
+
+        header("Location: index.php?action=crud&msg=" . urlencode("Program '{$nama}' berhasil disimpan ke database!"));
         exit;
     }
 
@@ -234,7 +250,7 @@ class ChileorentController
         $editProgram = $this->model->getDatabaseProgramById($id);
 
         if (!$editProgram) {
-            header("Location: index.php?action=crud&msg=" . urlencode("Program ID #{$id} tidak ditemukan."));
+            header("Location: index.php?action=crud&error=" . urlencode("Program ID #{$id} tidak ditemukan."));
             exit;
         }
 
@@ -248,14 +264,15 @@ class ChileorentController
             'programs'       => $programs,
             'action'         => 'edit',
             'editProgram'    => $editProgram,
-            'successMessage' => null
+            'successMessage' => null,
+            'errorMessage'   => $_GET['error'] ?? null
         ];
 
         $this->renderView(__DIR__ . '/../View/programs-crud.php', $data);
     }
 
     /**
-     * UPDATE: Menyimpan perubahan data program ke database
+     * UPDATE: Menyimpan perubahan data program ke database (Task 02: Validasi required|max:100)
      */
     public function crudUpdate(int|string $id, array $request = []): void
     {
@@ -264,19 +281,35 @@ class ChileorentController
         $nama      = trim($input['nama'] ?? '');
         $deskripsi = trim($input['deskripsi'] ?? '');
 
-        if (!empty($nama) && !empty($deskripsi)) {
-            $updated = $this->model->updateDatabaseProgram($id, [
-                'nama'      => $nama,
-                'deskripsi' => $deskripsi
-            ]);
-
-            if ($updated) {
-                header("Location: index.php?action=crud&msg=" . urlencode("Program ID #{$id} berhasil diperbarui di database!"));
-                exit;
-            }
+        // TASK 02: Validasi input data
+        $errors = [];
+        if ($nama === '') {
+            $errors[] = "Nama wajib diisi.";
+        } elseif (mb_strlen($nama) > 100) {
+            $errors[] = "Nama maksimal 100 karakter.";
         }
 
-        header("Location: index.php?action=crud&msg=" . urlencode("Gagal memperbarui program ID #{$id}."));
+        if ($deskripsi === '') {
+            $errors[] = "Deskripsi wajib diisi.";
+        }
+
+        if (!empty($errors)) {
+            $errMsg = implode(" ", $errors);
+            header("Location: index.php?action=edit&id=" . urlencode($id) . "&error=" . urlencode($errMsg));
+            exit;
+        }
+
+        $updated = $this->model->updateDatabaseProgram($id, [
+            'nama'      => $nama,
+            'deskripsi' => $deskripsi
+        ]);
+
+        if ($updated) {
+            header("Location: index.php?action=crud&msg=" . urlencode("Program ID #{$id} berhasil diperbarui di database!"));
+            exit;
+        }
+
+        header("Location: index.php?action=crud&error=" . urlencode("Gagal memperbarui program ID #{$id}."));
         exit;
     }
 

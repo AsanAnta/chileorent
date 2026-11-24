@@ -23,7 +23,7 @@
             </div>
             <div class="flex items-center gap-3 text-[11px] text-indigo-200">
                 <a href="index.php?action=crud" class="px-2 py-0.5 rounded bg-emerald-500 text-white font-bold hover:bg-emerald-400 transition shadow-sm">
-                    ✨ Pertemuan 9: CRUD Database &rarr;
+                    ✨ Pertemuan 10: CRUD &amp; REST API &rarr;
                 </a>
                 <a href="#mvc-architecture" class="underline font-semibold text-amber-300 hover:text-white transition">Lihat Alur MVC &darr;</a>
                 <a href="#program-prioritas" class="underline font-semibold text-white hover:text-indigo-200 transition">Program Prioritas &darr;</a>

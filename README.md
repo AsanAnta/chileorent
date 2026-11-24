@@ -316,3 +316,74 @@ Chileorent/
 - [x] **Tampilan tetap Chileorent**: Mengusung desain bersih, modern, dan identitas warna ungu/indigo tema Chileorent.
 - [x] **Commit & Push**: Seluruh perubahan siap dicommit dan dipush ke repositori remote GitHub.
 
+---
+
+## ⚡ Pertemuan 10: Controller, Validation & RESTful Program API
+
+Mengimplementasikan pemindahan alur CRUD penuh ke `ProgramController`, penguatan validasi Request (HTTP 200 vs 422), serta pembangunan endpoint RESTful API terstandarisasi untuk resource `programs`.
+
+```
+[ CLIENT / POSTMAN ] ──► [ HTTP REQUEST ] ──► [ API ROUTE: routes/api.php ]
+                                                       │
+                                                       ▼
+[ VIEW / JSON ] ◄── [ ELOQUENT / DB ] ◄── [ VALIDATION ] ◄── [ ProgramController ]
+```
+
+### 📂 Struktur Berkas Pertemuan 10:
+
+```text
+Chileorent/
+├── app/
+│   └── Http/Controllers/
+│       └── ProgramController.php                        # Task 01 & 02: Controller CRUD & Validasi Request
+├── routes/
+│   ├── web.php                                          # Rute Web Program Management
+│   └── api.php                                          # Task 03: Rute RESTful API (Route::apiResource)
+├── api/
+│   └── programs.php                                     # Task 03: Live Standalone RESTful API Runner
+├── View/
+│   └── programs-crud.php                                # Runner Antarmuka CRUD & Interactive API Tester
+└── data/
+    └── programs.json                                    # Storage Data Persisten Real-time
+```
+
+---
+
+### Rincian Capaian & Checklist Tugas Pertemuan 10:
+
+#### 1. Task 01: Move CRUD into Controller
+- [x] **Controller dibuat**: `app/Http/Controllers/ProgramController.php`.
+- [x] **`index()` berhasil**: Mengambil seluruh data program dari database (READ).
+- [x] **`create()` berhasil**: Menampilkan antarmuka form input program (FORM).
+- [x] **`store(Request $request)` berhasil**: Menerima request input dan menyimpan data baru (CREATE).
+- [x] **`edit($id)` berhasil**: Mengambil satu data lama berdasarkan ID dan menampilkannya di form (FORM EDIT).
+- [x] **`update(Request $request, $id)` berhasil**: Menyimpan perubahan data program ke database (UPDATE).
+- [x] **`destroy($id)` berhasil**: Menghapus data program dari database (DELETE).
+
+#### 2. Task 02: Add Request & Validation
+- [x] **Validasi pada Create & Update**: Diterapkan pada method `store()` dan `update()`:
+  ```php
+  $request->validate([
+      'nama'      => 'required|max:100',
+      'deskripsi' => 'required'
+  ]);
+  ```
+- [x] **Pengujian Input Valid (HTTP 200)**: Data sesuai aturan berhasil disimpan dan mengembalikan payload response sukses.
+- [x] **Pengujian Input Kosong (HTTP 422)**: Menghasilkan pesan error spesifik:
+  - `nama`: *"Nama wajib diisi."*
+  - `deskripsi`: *"Deskripsi wajib diisi."*
+- [x] **Pengujian Input Terlalu Panjang (HTTP 422)**: Nama melebihi 100 karakter ditolak dengan pesan:
+  - `nama`: *"Nama maksimal 100 karakter."*
+
+#### 3. Task 03: Build RESTful Program API
+- [x] **Konfigurasi Rute API**: `routes/api.php` menggunakan `Route::apiResource('programs', ProgramController::class)`.
+- [x] **Endpoint API Lengkap**:
+  - `GET /api/programs`: Mengambil semua data program dalam format JSON.
+  - `POST /api/programs`: Membuat data program baru dengan validasi otomatis.
+  - `GET /api/programs/{id}`: Mengambil detail satu program spesifik berdasarkan ID.
+  - `PUT /api/programs/{id}`: Memperbarui data program berdasarkan ID.
+  - `DELETE /api/programs/{id}`: Menghapus program dari database.
+- [x] **Format Respon JSON Standar**: Mengembalikan struktur data terstandarisasi `{ "data": [...] }` dan `{ "message": "Berhasil", "data": {...} }`.
+- [x] **Pengujian API Interaktif**: Disediakan simulasi Postman/Insomnia langsung di halaman [View/programs-crud.php](View/programs-crud.php) dan dapat diuji melalui [api/programs.php](api/programs.php).
+
+

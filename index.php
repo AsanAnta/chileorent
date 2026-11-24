@@ -37,6 +37,12 @@ require_once __DIR__ . '/Model/Chileorent.php';
 require_once __DIR__ . '/Controller/ChileorentController.php';
 
 // 2. Request Handling: Menangkap Parameter Request dari Pengguna
+// Dukungan Route API Langsung (Pertemuan 10: Task 03)
+if (isset($_GET['api']) && $_GET['api'] === 'programs') {
+    require __DIR__ . '/api/programs.php';
+    exit;
+}
+
 $action = strtolower($_GET['action'] ?? 'index');
 $id     = $_GET['id'] ?? null;
 
@@ -45,7 +51,12 @@ $controller = new ChileorentController();
 
 // 4. Dispatcher: Menjalankan Method Controller Sesuai Request
 switch ($action) {
-    // Pertemuan 9: CRUD Program Management
+    // Pertemuan 10: RESTful Program API Endpoint (Task 03)
+    case 'api_programs':
+        require __DIR__ . '/api/programs.php';
+        exit;
+
+    // Pertemuan 9 & 10: CRUD Program Management
     case 'crud':
         $controller->crudIndex();
         break;
