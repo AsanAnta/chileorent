@@ -1,20 +1,42 @@
 <?php
 /**
  * ==============================================================================
- * PERTEMUAN 10: WEB PROGRAMMING - API ROUTES (routes/api.php)
- * TASK 03: BUILD RESTFUL PROGRAM API
+ * PERTEMUAN 11: WEB PROGRAMMING - API ROUTES (routes/api.php)
  * ==============================================================================
- * Endpoint API yang dihasilkan secara otomatis oleh apiResource:
- * - GET    /api/programs       -> ProgramController@index   (Ambil semua program)
- * - POST   /api/programs       -> ProgramController@store   (Buat program baru)
- * - GET    /api/programs/{id}  -> ProgramController@show    (Ambil detail program)
- * - PUT    /api/programs/{id}  -> ProgramController@update  (Ubah data program)
- * - DELETE /api/programs/{id}  -> ProgramController@destroy (Hapus data program)
+ * TASK 01: IMPLEMENT JWT LOGIN
+ * TASK 02: PROTECT PROGRAM API
  * ==============================================================================
  */
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProgramController;
+use App\Http\Middleware\JwtMiddleware;
 
-// Rute RESTful API Resource Program sesuai materi slide
-Route::apiResource('programs', ProgramController::class);
+/**
+ * ==============================================================================
+ * TASK 01: PUBLIC AUTH ROUTE (JWT LOGIN)
+ * ==============================================================================
+ * Endpoint: POST /api/login
+ * Request : { "email": "user@example.com", "password": "password" }
+ * Response: { "access_token": "...", "token_type": "bearer" }
+ */
+Route::post('/login', [AuthController::class, 'login']);
+
+/**
+ * ==============================================================================
+ * TASK 02: PROTECTED PROGRAM API ROUTES
+ * ==============================================================================
+ * Dilindungi menggunakan JWT Middleware.
+ * Header yang dibutuhkan: Authorization: Bearer <access_token>
+ *
+ * Endpoints:
+ * - GET    /api/programs       (Ambil semua program)
+ * - POST   /api/programs       (Buat program baru dengan validasi)
+ * - GET    /api/programs/{id}  (Ambil detail program)
+ * - PUT    /api/programs/{id}  (Ubah data program dengan validasi)
+ * - DELETE /api/programs/{id}  (Hapus program dari database)
+ */
+Route::middleware([JwtMiddleware::class])->group(function () {
+    Route::apiResource('programs', ProgramController::class);
+});

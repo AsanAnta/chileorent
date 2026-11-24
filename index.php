@@ -37,10 +37,16 @@ require_once __DIR__ . '/Model/Chileorent.php';
 require_once __DIR__ . '/Controller/ChileorentController.php';
 
 // 2. Request Handling: Menangkap Parameter Request dari Pengguna
-// Dukungan Route API Langsung (Pertemuan 10: Task 03)
-if (isset($_GET['api']) && $_GET['api'] === 'programs') {
-    require __DIR__ . '/api/programs.php';
-    exit;
+// Dukungan Route API Langsung (Pertemuan 10: Task 03 & Pertemuan 11: Task 01 & Task 02)
+if (isset($_GET['api'])) {
+    if ($_GET['api'] === 'login') {
+        require __DIR__ . '/api/login.php';
+        exit;
+    }
+    if ($_GET['api'] === 'programs') {
+        require __DIR__ . '/api/programs.php';
+        exit;
+    }
 }
 
 $action = strtolower($_GET['action'] ?? 'index');
@@ -51,7 +57,12 @@ $controller = new ChileorentController();
 
 // 4. Dispatcher: Menjalankan Method Controller Sesuai Request
 switch ($action) {
-    // Pertemuan 10: RESTful Program API Endpoint (Task 03)
+    // Pertemuan 11: JWT Login Endpoint (Task 01)
+    case 'api_login':
+        require __DIR__ . '/api/login.php';
+        exit;
+
+    // Pertemuan 10 & 11: Protected RESTful Program API Endpoint (Task 02)
     case 'api_programs':
         require __DIR__ . '/api/programs.php';
         exit;

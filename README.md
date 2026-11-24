@@ -387,3 +387,132 @@ Chileorent/
 - [x] **Pengujian API Interaktif**: Disediakan simulasi Postman/Insomnia langsung di halaman [View/programs-crud.php](View/programs-crud.php) dan dapat diuji melalui [api/programs.php](api/programs.php).
 
 
+---
+
+## 🔒 Pertemuan 11: Web Programming - Auth & JWT Security
+
+Mengimplementasikan sistem otentikasi stateless menggunakan **JSON Web Token (JWT)** dengan enkripsi **HMAC-SHA256 (HS256)**, meliputi pembuatan endpoint Login, pengamanan seluruh RESTful API Program menggunakan **JWT Middleware**, serta pengujian menyeluruh (5 skenario standar Postman / Insomnia).
+
+```text
+[ CLIENT / POSTMAN ] 
+        │
+        ├──► 1. POST /api/login (email, password) ──► [ VERIFY USER ] ──► [ GENERATE JWT ] ──► Return access_token
+        │
+        └──► 2. GET /api/programs [Authorization: Bearer <token>]
+                     │
+                     ▼
+             [ JWT MIDDLEWARE ] ── Valid? ──► YES ──► [ ProgramController / Database ] ──► HTTP 200 OK
+                     │
+                     └──► NO (Tanpa token / Invalid) ──► HTTP 401 UNAUTHORIZED
+```
+
+### 📂 Struktur Berkas Tambahan & Pembaruan Pertemuan 11:
+
+```text
+Chileorent/
+├── app/
+│   ├── Helpers/
+│   │   └── JwtHelper.php                   # Helper Core: Encode, Decode, HMAC-SHA256 Signature, Auth & Bearer Extractor
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── AuthController.php          # Task 01: Controller Login JWT (POST /api/login)
+│   │   │   └── ProgramController.php       # Controller CRUD Resource Program
+│   │   └── Middleware/
+│   │       └── JwtMiddleware.php           # Task 02: Middleware Penangkal Request Tanpa/Invalid Token (HTTP 401)
+├── Model/
+│   └── JwtService.php                      # Model/Service Wrapper untuk operasional JWT di MVC
+├── data/
+│   └── users.json                          # Penyimpanan Kredensial Pengguna (user@example.com / password)
+├── routes/
+│   └── api.php                             # Rute API: Public /login & Protected apiResource('programs')
+├── api/
+│   ├── login.php                           # Task 01: Standalone Runner Endpoint POST /api/login
+│   └── programs.php                        # Task 02: RESTful Endpoint Terproteksi JWT Middleware
+└── View/
+    └── programs-crud.php                   # Task 03: UI Studio Pengujian JWT & 5 Skenario Postman/Insomnia
+```
+
+---
+
+### 📋 Rincian Capaian & Checklist Tugas Pertemuan 11:
+
+#### 1. Task 01: Implement JWT Login
+- [x] **Endpoint `POST /api/login`**: Menerima payload JSON atau form-data:
+  ```json
+  {
+    "email": "user@example.com",
+    "password": "password"
+  }
+  ```
+- [x] **Verify User in Database**: Memeriksa keberadaan email dan mencocokkan password pada data pengguna (`data/users.json`).
+- [x] **Generate JWT Token**: Menggunakan standar RFC 7519 dengan algoritma `HS256` (HMAC-SHA256):
+  - **Header**: `{"alg": "HS256", "typ": "JWT"}`
+  - **Payload**: `{"sub": 1, "email": "user@example.com", "name": "...", "iat": ..., "exp": ...}`
+  - **Signature**: `hash_hmac('sha256', header.payload, secretKey)`
+- [x] **Return JSON Response**:
+  ```json
+  {
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "token_type": "bearer",
+    "user": {
+      "id": 1,
+      "name": "Mahasiswa Tester",
+      "email": "user@example.com"
+    }
+  }
+  ```
+- [x] **Pengujian Skenario Task 01**:
+  - `Email benar & Password benar` -> **HTTP 200 OK** + token diperoleh.
+  - `Password salah` -> **HTTP 401 Unauthorized** (`{"message": "Password salah."}`).
+  - `User tidak ditemukan` -> **HTTP 401 Unauthorized** (`{"message": "User tidak ditemukan."}`).
+
+---
+
+#### 2. Task 02: Protect Program API
+- [x] **JWT Middleware (`app/Http/Middleware/JwtMiddleware.php`)**: Mencegat request sebelum masuk ke `ProgramController`.
+- [x] **Rute API Terproteksi (`routes/api.php`)**:
+  ```php
+  Route::post('/login', [AuthController::class, 'login']);
+
+  Route::middleware([JwtMiddleware::class])->group(function () {
+      Route::apiResource('programs', ProgramController::class);
+  });
+  ```
+- [x] **Verifikasi Header Authorization**: Mendeteksi header `Authorization: Bearer <token>`.
+- [x] **Target Verifikasi Task 02**:
+  - **Tanpa token** -> Ditolak: **HTTP 401 Unauthorized** (`{"message": "Unauthorized"}`).
+  - **Token invalid / expired** -> Ditolak: **HTTP 401 Unauthorized** (`{"message": "Token invalid"}`).
+  - **Token valid** -> Diterima: **HTTP 200 OK** (Diteruskan ke proses controller/database).
+- [x] **Proteksi Seluruh Method**: Melindungi `GET`, `POST`, `PUT`, `DELETE` pada resource `/api/programs`.
+
+---
+
+#### 3. Task 03: Test JWT Authentication (Postman / Insomnia Simulation)
+- [x] **01 LOGIN**: Mengirim `POST /api/login` dengan kredensial valid -> Menghasilkan HTTP 200 OK dan JWT `access_token`.
+- [x] **02 COPY TOKEN**: Menyalin `access_token` ke clipboard dan mengaktifkannya sebagai token sesi pengujian.
+- [x] **03 GET /api/programs WITH TOKEN**: Mengirim request dengan header `Authorization: Bearer <token>` -> Menghasilkan HTTP 200 OK `{"data": [...]}`.
+- [x] **04 REMOVE TOKEN**: Mengirim request tanpa header Authorization -> Menghasilkan HTTP 401 Unauthorized `{"message": "Unauthorized"}`.
+- [x] **05 INVALID TOKEN**: Mengirim request dengan header `Authorization: Bearer invalidtoken` -> Menghasilkan HTTP 401 Unauthorized `{"message": "Token invalid"}`.
+- [x] **Live Web Testing Studio**: Dilengkapi simulator interaktif visual di [View/programs-crud.php](View/programs-crud.php) dengan visualisasi token, status pill, latency counter, dan output response console.
+
+---
+
+### 🧪 Panduan Pengujian via cURL / Terminal:
+
+```bash
+# 1. Login untuk mendapatkan Token
+curl -X POST http://localhost/chileorent/api/login.php \
+     -H "Content-Type: application/json" \
+     -d '{"email":"user@example.com","password":"password"}'
+
+# 2. Akses Program API DENGAN Token (200 OK)
+curl -X GET http://localhost/chileorent/api/programs.php \
+     -H "Authorization: Bearer <TOKEN_DARI_LANGKAH_1>"
+
+# 3. Akses Program API TANPA Token (401 Unauthorized)
+curl -X GET http://localhost/chileorent/api/programs.php
+
+# 4. Akses Program API dengan INVALID Token (401 Token invalid)
+curl -X GET http://localhost/chileorent/api/programs.php \
+     -H "Authorization: Bearer tokenpalsu123"
+```

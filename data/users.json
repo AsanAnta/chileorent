@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "name": "Mahasiswa Tester",
+    "email": "user@example.com",
+    "password": "password",
+    "role": "user",
+    "created_at": "2026-11-24 18:00:00"
+  },
+  {
+    "id": 2,
+    "name": "Admin Chileorent",
+    "email": "admin@chileorent.com",
+    "password": "password",
+    "role": "admin",
+    "created_at": "2026-11-24 18:00:00"
+  }
+]

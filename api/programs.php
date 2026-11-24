@@ -1,15 +1,15 @@
 <?php
 /**
  * ==============================================================================
- * PERTEMUAN 10: WEB PROGRAMMING - RESTFUL API ENDPOINT
- * TASK 02 & TASK 03: LIVE RESTFUL API RUNNER (api/programs.php)
+ * PERTEMUAN 11: WEB PROGRAMMING - PROTECTED RESTFUL API ENDPOINT
+ * TASK 02: PROTECT PROGRAM API (api/programs.php)
  * ==============================================================================
- * Mendukung metode HTTP standar RESTful:
- * - GET    /api/programs.php          -> Mengambil seluruh data program
- * - GET    /api/programs.php?id={id}  -> Mengambil satu detail program
- * - POST   /api/programs.php          -> Membuat program baru dengan validasi
- * - PUT    /api/programs.php?id={id}  -> Mengubah program dengan validasi
- * - DELETE /api/programs.php?id={id}  -> Menghapus program dari database
+ * Alur Kerja JWT Middleware:
+ * 1. Menerima Request (GET, POST, PUT, DELETE)
+ * 2. Cek Header Authorization: Bearer <token>
+ * 3. Tanpa token   -> Ditolak: HTTP 401 Unauthorized {"message": "Unauthorized"}
+ * 4. Token invalid -> Ditolak: HTTP 401 Unauthorized {"message": "Token invalid"}
+ * 5. Token valid   -> Diterima: HTTP 200 OK & lanjut proses database
  * ==============================================================================
  */
 
@@ -26,7 +26,37 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'OPTIONS
     exit;
 }
 
+require_once __DIR__ . '/../app/Helpers/JwtHelper.php';
 require_once __DIR__ . '/../Model/Chileorent.php';
+use App\Helpers\JwtHelper;
+
+/**
+ * ==============================================================================
+ * TASK 02: JWT MIDDLEWARE AUTHENTICATION CHECK
+ * ==============================================================================
+ */
+$bearerToken = JwtHelper::getBearerToken();
+
+// Target 1: Tanpa token -> ditolak (Slide 02 & Slide 03)
+if (empty($bearerToken)) {
+    http_response_code(401);
+    echo json_encode([
+        'message' => 'Unauthorized'
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// Target 2: Token invalid / expired -> ditolak (Slide 02 & Slide 03)
+$jwtUser = JwtHelper::verifyToken($bearerToken);
+if (!$jwtUser) {
+    http_response_code(401);
+    echo json_encode([
+        'message' => 'Token invalid'
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// Target 3: Token valid -> Diterima (Lolos ke Controller / Data Model)
 $model = new Chileorent();
 
 // Deteksi Method HTTP Sebenarnya (Mendukung _method override untuk form HTML/Postman)
@@ -46,13 +76,17 @@ $id = $_GET['id'] ?? ($dataInput['id'] ?? null);
 switch ($method) {
     /**
      * ==========================================================================
-     * GET: Ambil Semua Program ATAU Detail Satu Program (Task 03)
+     * GET: Ambil Semua Program ATAU Detail Satu Program (Task 02 & Task 03)
      * ==========================================================================
      */
     case 'GET':
         if (!empty($id)) {
             $item = $model->getDatabaseProgramById($id);
             if ($item) {
+                // Sediakan kompatibilitas 'name' dan 'nama' sesuai slide
+                if (!isset($item['name']) && isset($item['nama'])) {
+                    $item['name'] = $item['nama'];
+                }
                 http_response_code(200);
                 echo json_encode([
                     'data' => $item
@@ -65,36 +99,43 @@ switch ($method) {
             }
         } else {
             $programs = $model->getDatabasePrograms();
+            // Format data sesuai slide (memiliki 'name' dan 'nama')
+            $formatted = array_map(function ($p) {
+                if (!isset($p['name']) && isset($p['nama'])) {
+                    $p['name'] = $p['nama'];
+                }
+                return $p;
+            }, $programs);
+
             http_response_code(200);
             echo json_encode([
-                'data' => $programs
+                'data' => $formatted
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         }
         break;
 
     /**
      * ==========================================================================
-     * POST: Simpan Program Baru dengan Validasi (Task 02 & Task 03)
+     * POST: Simpan Program Baru dengan Validasi (Task 02)
      * ==========================================================================
      */
     case 'POST':
-        $nama      = trim($dataInput['nama'] ?? '');
-        $deskripsi = trim($dataInput['deskripsi'] ?? '');
+        $nama      = trim($dataInput['nama'] ?? ($dataInput['name'] ?? ''));
+        $deskripsi = trim($dataInput['deskripsi'] ?? ($dataInput['description'] ?? ''));
         $errors    = [];
 
-        // TASK 02: Validasi nama (required|max:100)
+        // Validasi nama (required|max:100)
         if ($nama === '') {
             $errors['nama'][] = "Nama wajib diisi.";
         } elseif (mb_strlen($nama) > 100) {
             $errors['nama'][] = "Nama maksimal 100 karakter.";
         }
 
-        // TASK 02: Validasi deskripsi (required)
+        // Validasi deskripsi (required)
         if ($deskripsi === '') {
             $errors['deskripsi'][] = "Deskripsi wajib diisi.";
         }
 
-        // Jika validasi gagal, kembalikan HTTP 422 Unprocessable Entity
         if (!empty($errors)) {
             http_response_code(422);
             echo json_encode([
@@ -104,22 +145,25 @@ switch ($method) {
             exit;
         }
 
-        // Simpan ke database persisten
-        $created = $model->createDatabaseProgram([
+        $newProgram = $model->createDatabaseProgram([
             'nama'      => $nama,
             'deskripsi' => $deskripsi
         ]);
 
+        if (!isset($newProgram['name']) && isset($newProgram['nama'])) {
+            $newProgram['name'] = $newProgram['nama'];
+        }
+
         http_response_code(200);
         echo json_encode([
             'message' => 'Berhasil',
-            'data'    => $created
+            'data'    => $newProgram
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         break;
 
     /**
      * ==========================================================================
-     * PUT / PATCH: Update Program dengan Validasi (Task 02 & Task 03)
+     * PUT / PATCH: Update Program dengan Validasi (Task 02)
      * ==========================================================================
      */
     case 'PUT':
@@ -127,7 +171,7 @@ switch ($method) {
         if (empty($id)) {
             http_response_code(400);
             echo json_encode([
-                'message' => 'Parameter ID program wajib disertakan (contoh: ?id=1).'
+                'message' => 'ID Program wajib disertakan pada query parameter ?id={id} atau payload.'
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
             exit;
         }
@@ -141,17 +185,18 @@ switch ($method) {
             exit;
         }
 
-        $nama      = trim($dataInput['nama'] ?? '');
-        $deskripsi = trim($dataInput['deskripsi'] ?? '');
+        $nama      = trim($dataInput['nama'] ?? ($dataInput['name'] ?? ''));
+        $deskripsi = trim($dataInput['deskripsi'] ?? ($dataInput['description'] ?? ''));
         $errors    = [];
 
-        // Validasi input
+        // Validasi nama (required|max:100)
         if ($nama === '') {
             $errors['nama'][] = "Nama wajib diisi.";
         } elseif (mb_strlen($nama) > 100) {
             $errors['nama'][] = "Nama maksimal 100 karakter.";
         }
 
+        // Validasi deskripsi (required)
         if ($deskripsi === '') {
             $errors['deskripsi'][] = "Deskripsi wajib diisi.";
         }
@@ -165,29 +210,32 @@ switch ($method) {
             exit;
         }
 
-        $model->updateDatabaseProgram($id, [
+        $updatedProgram = $model->updateDatabaseProgram($id, [
             'nama'      => $nama,
             'deskripsi' => $deskripsi
         ]);
 
-        $updated = $model->getDatabaseProgramById($id);
+        if (!isset($updatedProgram['name']) && isset($updatedProgram['nama'])) {
+            $updatedProgram['name'] = $updatedProgram['nama'];
+        }
+
         http_response_code(200);
         echo json_encode([
-            'message' => 'Berhasil',
-            'data'    => $updated
+            'message' => 'Berhasil diperbarui',
+            'data'    => $updatedProgram
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         break;
 
     /**
      * ==========================================================================
-     * DELETE: Hapus Program dari Database (Task 03)
+     * DELETE: Hapus Program dari Database (Task 02)
      * ==========================================================================
      */
     case 'DELETE':
         if (empty($id)) {
             http_response_code(400);
             echo json_encode([
-                'message' => 'Parameter ID program wajib disertakan (contoh: ?id=1).'
+                'message' => 'ID Program wajib disertakan untuk operasi DELETE (?id={id}).'
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
             exit;
         }
@@ -196,12 +244,12 @@ switch ($method) {
         if ($deleted) {
             http_response_code(200);
             echo json_encode([
-                'message' => 'Program berhasil dihapus'
+                'message' => "Program #{$id} berhasil dihapus dari database."
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         } else {
             http_response_code(404);
             echo json_encode([
-                'message' => "Program dengan ID #{$id} tidak ditemukan atau gagal dihapus."
+                'message' => "Program dengan ID #{$id} tidak ditemukan atau sudah terhapus."
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         }
         break;
@@ -209,7 +257,7 @@ switch ($method) {
     default:
         http_response_code(405);
         echo json_encode([
-            'message' => "Metode HTTP {$method} tidak didukung."
+            'message' => "Method {$method} tidak didukung oleh Program API."
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         break;
 }
