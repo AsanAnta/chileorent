@@ -1,16 +1,20 @@
 -- ==============================================================================
--- PERTEMUAN 9: WEB PROGRAMMING - DATABASE STRUCTURE
--- Table: programs (Struktur & Sample Data Sesuai Task 01, Task 02, Task 03)
+-- PERTEMUAN 9 & 12: WEB PROGRAMMING - DATABASE STRUCTURE
+-- Table: programs (Termasuk kolom 'image' sesuai Pertemuan 12 Task 01)
 -- ==============================================================================
 
 CREATE TABLE IF NOT EXISTS `programs` (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
   `nama` varchar(255) NOT NULL,
   `deskripsi` text NOT NULL,
+  `image` varchar(255) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Alter table untuk database yang sudah terlanjur dibuat sebelumnya
+ALTER TABLE `programs` ADD COLUMN IF NOT EXISTS `image` varchar(255) DEFAULT NULL AFTER `deskripsi`;
 
 -- Sample Data Program Sesuai Tema Chileorent
 INSERT INTO `programs` (`id`, `nama`, `deskripsi`, `created_at`, `updated_at`) VALUES

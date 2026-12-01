@@ -501,7 +501,12 @@ class Chileorent
             $json = file_get_contents($this->programsDbFile);
             $data = json_decode($json, true);
             if (is_array($data)) {
-                return $data;
+                return array_map(function (array $item): array {
+                    if (!array_key_exists('image', $item)) {
+                        $item['image'] = null;
+                    }
+                    return $item;
+                }, $data);
             }
         }
         return [];
@@ -540,6 +545,7 @@ class Chileorent
             'id'         => $newId,
             'nama'       => trim($data['nama'] ?? 'Program Baru'),
             'deskripsi'  => trim($data['deskripsi'] ?? ''),
+            'image'      => $data['image'] ?? null,
             'created_at' => $now,
             'updated_at' => $now
         ];
@@ -562,6 +568,9 @@ class Chileorent
             if ((string)$item['id'] === (string)$id) {
                 $item['nama']       = trim($data['nama'] ?? $item['nama']);
                 $item['deskripsi']  = trim($data['deskripsi'] ?? $item['deskripsi']);
+                if (array_key_exists('image', $data)) {
+                    $item['image'] = $data['image'];
+                }
                 $item['updated_at'] = date('Y-m-d H:i:s');
                 $updated            = true;
                 break;

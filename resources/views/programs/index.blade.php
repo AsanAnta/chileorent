@@ -34,6 +34,7 @@
                 <thead class="bg-gray-50 text-xs font-bold uppercase text-gray-500 border-b border-gray-200">
                     <tr>
                         <th scope="col" class="px-6 py-4 w-16 text-center">No</th>
+                        <th scope="col" class="px-6 py-4 w-28">Gambar</th>
                         <th scope="col" class="px-6 py-4 w-1/4">Nama Program</th>
                         <th scope="col" class="px-6 py-4">Deskripsi</th>
                         <th scope="col" class="px-6 py-4 w-44 text-center">Aksi</th>
@@ -44,6 +45,17 @@
                         <tr class="hover:bg-gray-50/80 transition">
                             <td class="px-6 py-4 text-center font-bold text-gray-400 font-mono text-xs">
                                 {{ $index + 1 }}
+                            </td>
+                            <td class="px-6 py-4">
+                                @if ($program->image)
+                                    <img src="{{ asset('storage/' . $program->image) }}"
+                                         alt="{{ $program->nama }}"
+                                         class="w-16 h-16 object-cover rounded-xl border border-gray-200 shadow-sm">
+                                @else
+                                    <span class="inline-block px-2.5 py-1 rounded-lg bg-gray-100 text-gray-400 text-[11px]">
+                                        Belum ada
+                                    </span>
+                                @endif
                             </td>
                             <td class="px-6 py-4 font-bold text-gray-900">
                                 {{ $program->nama }}
@@ -73,7 +85,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="px-6 py-12 text-center text-gray-400 text-sm">
+                            <td colspan="5" class="px-6 py-12 text-center text-gray-400 text-sm">
                                 <div class="space-y-2">
                                     <p class="text-3xl">📭</p>
                                     <p class="font-bold text-gray-700">Belum ada data program di database.</p>

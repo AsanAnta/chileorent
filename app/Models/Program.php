@@ -25,10 +25,11 @@ class Program extends Model
 
     /**
      * Atribut yang dapat diisi secara mass-assignment (Create & Update)
-     * Task 02: $fillable dibuat sesuai kolom 'nama' dan 'deskripsi'
+     * Task 01 (Pertemuan 12): Menambahkan 'image' agar path gambar dapat disimpan oleh model
      */
     protected $fillable = [
         'nama',
-        'deskripsi'
+        'deskripsi',
+        'image'
     ];
 }

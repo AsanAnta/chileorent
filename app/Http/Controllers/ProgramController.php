@@ -1,11 +1,13 @@
 <?php
 /**
  * ==============================================================================
- * PERTEMUAN 10: WEB PROGRAMMING - CONTROLLER, VALIDATION & RESTFUL API
+ * PERTEMUAN 10 & 12: WEB PROGRAMMING - CONTROLLER, VALIDATION, REST API & UPLOAD
  * ==============================================================================
- * Task 01: Move CRUD into Controller (index, create, store, edit, update, destroy)
- * Task 02: Add Request & Validation (required|max:100, required)
- * Task 03: Build RESTful Program API (GET, POST, PUT, DELETE with JSON response)
+ * Task 01 (P10): Move CRUD into Controller (index, create, store, edit, update, destroy)
+ * Task 02 (P10): Add Request & Validation (required|max:100, required)
+ * Task 03 (P10): Build RESTful Program API (GET, POST, PUT, DELETE with JSON response)
+ * Task 02 (P12): Build File Upload ($file = $request->file('image'); $file->store('programs', 'public'))
+ * Task 03 (P12): Add File Validation ('image' => 'required|image|max:2048')
  * ==============================================================================
  */
 
@@ -13,6 +15,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Program;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProgramController
 {
@@ -56,20 +59,29 @@ class ProgramController
      */
     public function store(Request $request)
     {
-        // TASK 02: Validasi input data sesuai aturan di slide
+        // TASK 02 (P10) & TASK 03 (P12): Validasi teks dan file upload gambar
         $request->validate([
             'nama'      => 'required|max:100',
-            'deskripsi' => 'required'
+            'deskripsi' => 'required',
+            'image'     => 'required|image|max:2048',
         ], [
-            'nama.required'      => 'Nama wajib diisi.',
-            'nama.max'           => 'Nama maksimal 100 karakter.',
-            'deskripsi.required' => 'Deskripsi wajib diisi.'
+            'nama.required'      => 'Nama program wajib diisi.',
+            'nama.max'           => 'Nama program maksimal 100 karakter.',
+            'deskripsi.required' => 'Deskripsi program wajib diisi.',
+            'image.required'     => 'Gambar program wajib diunggah. Silakan pilih file gambar terlebih dahulu.',
+            'image.image'        => 'File yang diunggah harus berupa gambar valid (JPG, JPEG, PNG, GIF, WEBP).',
+            'image.max'          => 'Ukuran gambar tidak boleh lebih besar dari 2048 KB (2 MB).',
         ]);
+
+        // TASK 02 (P12): Ambil file dari request multipart/form-data dan simpan ke storage/app/public/programs
+        $file = $request->file('image');
+        $path = $file->store('programs', 'public');
 
         // Simpan ke database menggunakan Eloquent
         $program = Program::create([
             'nama'      => $request->nama,
             'deskripsi' => $request->deskripsi,
+            'image'     => $path,
         ]);
 
         // TASK 03: Respon JSON untuk REST API (Status 200 / 201)
@@ -81,7 +93,7 @@ class ProgramController
         }
 
         return redirect()->route('programs.index')
-            ->with('success', 'Program berhasil ditambahkan ke database!');
+            ->with('success', 'Program dan gambar berhasil ditambahkan ke database!');
     }
 
     /**
@@ -124,21 +136,35 @@ class ProgramController
      */
     public function update(Request $request, $id)
     {
-        // TASK 02: Validasi input data sesuai aturan di slide
+        // TASK 02 (P10) & TASK 03 (P12): Validasi teks & file gambar (opsional saat edit)
         $request->validate([
             'nama'      => 'required|max:100',
-            'deskripsi' => 'required'
+            'deskripsi' => 'required',
+            'image'     => 'nullable|image|max:2048',
         ], [
-            'nama.required'      => 'Nama wajib diisi.',
-            'nama.max'           => 'Nama maksimal 100 karakter.',
-            'deskripsi.required' => 'Deskripsi wajib diisi.'
+            'nama.required'      => 'Nama program wajib diisi.',
+            'nama.max'           => 'Nama program maksimal 100 karakter.',
+            'deskripsi.required' => 'Deskripsi program wajib diisi.',
+            'image.image'        => 'File yang diunggah harus berupa gambar valid (JPG, JPEG, PNG, GIF, WEBP).',
+            'image.max'          => 'Ukuran gambar tidak boleh lebih besar dari 2048 KB (2 MB).',
         ]);
 
         // Update data di database menggunakan Eloquent
         $program = Program::findOrFail($id);
+        $path    = $program->image;
+
+        if ($request->hasFile('image')) {
+            if ($program->image && Storage::disk('public')->exists($program->image)) {
+                Storage::disk('public')->delete($program->image);
+            }
+            $file = $request->file('image');
+            $path = $file->store('programs', 'public');
+        }
+
         $program->update([
             'nama'      => $request->nama,
             'deskripsi' => $request->deskripsi,
+            'image'     => $path,
         ]);
 
         // TASK 03: Respon JSON untuk REST API
@@ -155,13 +181,18 @@ class ProgramController
 
     /**
      * ==========================================================================
-     * TASK 01 & TASK 03: DELETE (Hapus Program)
+     * TASK 01 & TASK 03: DELETE (Hapus Program beserta File Gambar di Storage)
      * Endpoint API: DELETE /api/programs/{id}
      * ==========================================================================
      */
     public function destroy($id, Request $request = null)
     {
         $program = Program::findOrFail($id);
+
+        if ($program->image && Storage::disk('public')->exists($program->image)) {
+            Storage::disk('public')->delete($program->image);
+        }
+
         $program->delete();
 
         // TASK 03: Respon JSON untuk REST API

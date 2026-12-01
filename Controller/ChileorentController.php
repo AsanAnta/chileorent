@@ -15,16 +15,22 @@
  */
 
 require_once __DIR__ . '/../Model/Chileorent.php';
+require_once __DIR__ . '/../app/Helpers/ProgramImageHelper.php';
+
+use App\Helpers\ProgramImageHelper;
 
 class ChileorentController
 {
     private Chileorent $model;
 
     /**
-     * Constructor: Inisialisasi Model Chileorent
+     * Constructor: Inisialisasi Model Chileorent & Session Flash
      */
     public function __construct()
     {
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+            session_start();
+        }
         $this->model = new Chileorent();
     }
 
@@ -152,16 +158,55 @@ class ChileorentController
 
     /**
      * ==============================================================================
-     * PERTEMUAN 9: PROGRAM CRUD MANAGEMENT (TASK 03)
+     * PERTEMUAN 9, 10, 11 & 12: PROGRAM CRUD MANAGEMENT + FILE UPLOAD & STORAGE
      * ==============================================================================
      */
 
     /**
-     * READ: Menampilkan daftar seluruh program dari database
+     * Helper internal untuk membaca & menghapus flash validation error / old input
+     */
+    private function pullFlashData(): array
+    {
+        $fieldErrors = $_SESSION['flash_field_errors'] ?? [];
+        $oldInput    = $_SESSION['flash_old_input'] ?? [];
+        $flashError  = $_SESSION['flash_error'] ?? null;
+
+        unset($_SESSION['flash_field_errors'], $_SESSION['flash_old_input'], $_SESSION['flash_error']);
+
+        return [
+            'fieldErrors'  => $fieldErrors,
+            'oldInput'     => $oldInput,
+            'errorMessage' => $flashError ?? ($_GET['error'] ?? null),
+        ];
+    }
+
+    /**
+     * Helper validasi field teks (nama & deskripsi) secara seragam untuk Store & Update
+     */
+    private function validateProgramText(string $nama, string $deskripsi): array
+    {
+        $fieldErrors = [];
+
+        if ($nama === '') {
+            $fieldErrors['nama'] = 'Nama program wajib diisi.';
+        } elseif (mb_strlen($nama) > 100) {
+            $fieldErrors['nama'] = 'Nama program maksimal 100 karakter.';
+        }
+
+        if ($deskripsi === '') {
+            $fieldErrors['deskripsi'] = 'Deskripsi program wajib diisi.';
+        }
+
+        return $fieldErrors;
+    }
+
+    /**
+     * READ: Menampilkan daftar seluruh program dari database (Task 04: Display Image)
      */
     public function crudIndex(?string $successMessage = null): void
     {
         $programs = $this->model->getDatabasePrograms();
+        $flash    = $this->pullFlashData();
 
         $data = [
             'controller'     => $this,
@@ -174,18 +219,21 @@ class ChileorentController
             'action'         => 'index',
             'editProgram'    => null,
             'successMessage' => $successMessage ?? ($_GET['msg'] ?? null),
-            'errorMessage'   => $_GET['error'] ?? null
+            'errorMessage'   => $flash['errorMessage'],
+            'fieldErrors'    => $flash['fieldErrors'],
+            'oldInput'       => $flash['oldInput'],
         ];
 
         $this->renderView(__DIR__ . '/../View/programs-crud.php', $data);
     }
 
     /**
-     * CREATE: Menampilkan form tambah program
+     * CREATE: Menampilkan form tambah program (Task 02: multipart/form-data + file image)
      */
     public function crudCreate(): void
     {
         $programs = $this->model->getDatabasePrograms();
+        $flash    = $this->pullFlashData();
 
         $data = [
             'controller'     => $this,
@@ -198,14 +246,16 @@ class ChileorentController
             'action'         => 'create',
             'editProgram'    => null,
             'successMessage' => null,
-            'errorMessage'   => $_GET['error'] ?? null
+            'errorMessage'   => $flash['errorMessage'],
+            'fieldErrors'    => $flash['fieldErrors'],
+            'oldInput'       => $flash['oldInput'],
         ];
 
         $this->renderView(__DIR__ . '/../View/programs-crud.php', $data);
     }
 
     /**
-     * STORE: Menyimpan program baru ke database (Task 02: Validasi required|max:100)
+     * STORE: Menyimpan program baru & upload gambar ke storage (Task 01, 02, 03)
      */
     public function crudStore(array $request = []): void
     {
@@ -214,43 +264,50 @@ class ChileorentController
         $nama      = trim($input['nama'] ?? '');
         $deskripsi = trim($input['deskripsi'] ?? '');
 
-        // TASK 02: Validasi input data
-        $errors = [];
-        if ($nama === '') {
-            $errors[] = "Nama wajib diisi.";
-        } elseif (mb_strlen($nama) > 100) {
-            $errors[] = "Nama maksimal 100 karakter.";
+        // Validasi teks & validasi file gambar (required|image|max:2048)
+        $fieldErrors = $this->validateProgramText($nama, $deskripsi);
+        $uploadResult = ProgramImageHelper::validateAndStore($_FILES['image'] ?? null, true);
+
+        if (!$uploadResult['ok']) {
+            $fieldErrors['image'] = $uploadResult['error'];
         }
 
-        if ($deskripsi === '') {
-            $errors[] = "Deskripsi wajib diisi.";
-        }
+        if (!empty($fieldErrors)) {
+            // Hapus file jika teks gagal validasi sementara gambar sempat tersimpan
+            if (!empty($uploadResult['path'])) {
+                ProgramImageHelper::deleteStoredImage($uploadResult['path']);
+            }
 
-        if (!empty($errors)) {
-            $errMsg = implode(" ", $errors);
-            header("Location: index.php?action=create&error=" . urlencode($errMsg));
+            $errMsg = implode(' ', array_values($fieldErrors));
+            $_SESSION['flash_field_errors'] = $fieldErrors;
+            $_SESSION['flash_old_input']    = ['nama' => $nama, 'deskripsi' => $deskripsi];
+            $_SESSION['flash_error']        = $errMsg;
+
+            header('Location: index.php?action=create&error=' . urlencode($errMsg));
             exit;
         }
 
         $this->model->createDatabaseProgram([
             'nama'      => $nama,
-            'deskripsi' => $deskripsi
+            'deskripsi' => $deskripsi,
+            'image'     => $uploadResult['path'],
         ]);
 
-        header("Location: index.php?action=crud&msg=" . urlencode("Program '{$nama}' berhasil disimpan ke database!"));
+        header('Location: index.php?action=crud&msg=' . urlencode("Program '{$nama}' beserta gambar berhasil disimpan ke database & storage!"));
         exit;
     }
 
     /**
-     * EDIT: Menampilkan form edit program dengan data lama terisi
+     * EDIT: Menampilkan form edit program dengan data & preview gambar lama
      */
     public function crudEdit(int|string $id): void
     {
         $programs    = $this->model->getDatabasePrograms();
         $editProgram = $this->model->getDatabaseProgramById($id);
+        $flash       = $this->pullFlashData();
 
         if (!$editProgram) {
-            header("Location: index.php?action=crud&error=" . urlencode("Program ID #{$id} tidak ditemukan."));
+            header('Location: index.php?action=crud&error=' . urlencode("Program ID #{$id} tidak ditemukan."));
             exit;
         }
 
@@ -265,67 +322,87 @@ class ChileorentController
             'action'         => 'edit',
             'editProgram'    => $editProgram,
             'successMessage' => null,
-            'errorMessage'   => $_GET['error'] ?? null
+            'errorMessage'   => $flash['errorMessage'],
+            'fieldErrors'    => $flash['fieldErrors'],
+            'oldInput'       => $flash['oldInput'],
         ];
 
         $this->renderView(__DIR__ . '/../View/programs-crud.php', $data);
     }
 
     /**
-     * UPDATE: Menyimpan perubahan data program ke database (Task 02: Validasi required|max:100)
+     * UPDATE: Menyimpan perubahan program & mengganti gambar jika ada file baru (Task 02 & 03)
      */
     public function crudUpdate(int|string $id, array $request = []): void
     {
-        $input = !empty($request) ? $request : $_POST;
+        $existing = $this->model->getDatabaseProgramById($id);
+        if (!$existing) {
+            header('Location: index.php?action=crud&error=' . urlencode("Program ID #{$id} tidak ditemukan."));
+            exit;
+        }
 
+        $input     = !empty($request) ? $request : $_POST;
         $nama      = trim($input['nama'] ?? '');
         $deskripsi = trim($input['deskripsi'] ?? '');
 
-        // TASK 02: Validasi input data
-        $errors = [];
-        if ($nama === '') {
-            $errors[] = "Nama wajib diisi.";
-        } elseif (mb_strlen($nama) > 100) {
-            $errors[] = "Nama maksimal 100 karakter.";
+        $fieldErrors  = $this->validateProgramText($nama, $deskripsi);
+        $uploadResult = ProgramImageHelper::validateAndStore($_FILES['image'] ?? null, false);
+
+        if (!$uploadResult['ok']) {
+            $fieldErrors['image'] = $uploadResult['error'];
         }
 
-        if ($deskripsi === '') {
-            $errors[] = "Deskripsi wajib diisi.";
-        }
+        if (!empty($fieldErrors)) {
+            if (!empty($uploadResult['path'])) {
+                ProgramImageHelper::deleteStoredImage($uploadResult['path']);
+            }
 
-        if (!empty($errors)) {
-            $errMsg = implode(" ", $errors);
-            header("Location: index.php?action=edit&id=" . urlencode($id) . "&error=" . urlencode($errMsg));
+            $errMsg = implode(' ', array_values($fieldErrors));
+            $_SESSION['flash_field_errors'] = $fieldErrors;
+            $_SESSION['flash_old_input']    = ['nama' => $nama, 'deskripsi' => $deskripsi];
+            $_SESSION['flash_error']        = $errMsg;
+
+            header('Location: index.php?action=edit&id=' . urlencode((string) $id) . '&error=' . urlencode($errMsg));
             exit;
+        }
+
+        $finalImagePath = $existing['image'] ?? null;
+        if (!empty($uploadResult['path'])) {
+            // Hapus gambar lama jika diganti dengan gambar baru
+            ProgramImageHelper::deleteStoredImage($finalImagePath);
+            $finalImagePath = $uploadResult['path'];
         }
 
         $updated = $this->model->updateDatabaseProgram($id, [
             'nama'      => $nama,
-            'deskripsi' => $deskripsi
+            'deskripsi' => $deskripsi,
+            'image'     => $finalImagePath,
         ]);
 
         if ($updated) {
-            header("Location: index.php?action=crud&msg=" . urlencode("Program ID #{$id} berhasil diperbarui di database!"));
+            header('Location: index.php?action=crud&msg=' . urlencode("Program ID #{$id} berhasil diperbarui di database!"));
             exit;
         }
 
-        header("Location: index.php?action=crud&error=" . urlencode("Gagal memperbarui program ID #{$id}."));
+        header('Location: index.php?action=crud&error=' . urlencode("Gagal memperbarui program ID #{$id}."));
         exit;
     }
 
     /**
-     * DESTROY: Menghapus program dari database
+     * DESTROY: Menghapus program dari database sekaligus menghapus file gambar di storage
      */
     public function crudDestroy(int|string $id): void
     {
-        $deleted = $this->model->deleteDatabaseProgram($id);
+        $existing = $this->model->getDatabaseProgramById($id);
+        $deleted  = $this->model->deleteDatabaseProgram($id);
 
         if ($deleted) {
-            header("Location: index.php?action=crud&msg=" . urlencode("Program ID #{$id} berhasil dihapus dari database!"));
+            ProgramImageHelper::deleteStoredImage($existing['image'] ?? null);
+            header('Location: index.php?action=crud&msg=' . urlencode("Program ID #{$id} berhasil dihapus dari database & storage!"));
             exit;
         }
 
-        header("Location: index.php?action=crud&msg=" . urlencode("Gagal menghapus program ID #{$id}."));
+        header('Location: index.php?action=crud&error=' . urlencode("Gagal menghapus program ID #{$id}."));
         exit;
     }
 

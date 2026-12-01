@@ -516,3 +516,21 @@ curl -X GET http://localhost/chileorent/api/programs.php
 curl -X GET http://localhost/chileorent/api/programs.php \
      -H "Authorization: Bearer tokenpalsu123"
 ```
+
+
+---
+
+## 🖼️ Pertemuan 12: File Upload, Validation & Storage Display (Terintegrasi pada Program Management)
+
+Mengintegrasikan seluruh Task 01–04 ke dalam **satu fitur yang sama (Program Management)**, mulai dari penambahan kolom database `image`, unggah file `multipart/form-data`, validasi ketat gambar & ukuran, hingga penampilan gambar dari `storage/programs/`.
+
+- **Task 01 (Database)**:
+  - Migration [2026_12_01_000000_add_image_to_programs_table.php](database/migrations/2026_12_01_000000_add_image_to_programs_table.php) menambah kolom `image` (nullable) ke tabel `programs`.
+  - [app/Models/Program.php](app/Models/Program.php) menambahkan `'image'` ke `$fillable`, dan [Model/Chileorent.php](Model/Chileorent.php) menyinkronkannya ke `data/programs.json`.
+- **Task 02 (Upload)**:
+  - Form tambah & edit di [View/programs-crud.php](View/programs-crud.php), [create.blade.php](resources/views/programs/create.blade.php), dan [edit.blade.php](resources/views/programs/edit.blade.php) menggunakan `enctype="multipart/form-data"` dan `<input type="file" name="image">`.
+  - Controller menyimpan file melalui [app/Http/Controllers/ProgramController.php](app/Http/Controllers/ProgramController.php) (`$file->store('programs', 'public')`) dan [app/Helpers/ProgramImageHelper.php](app/Helpers/ProgramImageHelper.php) ke `storage/programs/`.
+- **Task 03 (Validation)**:
+  - Validasi `required|image|max:2048` (menolak request tanpa file saat create, file non-gambar, dan ukuran > 2048 KB) dengan pesan error spesifik yang jelas di web form maupun JSON HTTP 422 pada [api/programs.php](api/programs.php).
+- **Task 04 (Display)**:
+  - Menampilkan gambar program dari database melalui URL publik `storage/<path>` di [View/programs-crud.php](View/programs-crud.php) dan `asset('storage/' . $program->image)` di [index.blade.php](resources/views/programs/index.blade.php).

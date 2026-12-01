@@ -27,8 +27,24 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'OPTIONS
 }
 
 require_once __DIR__ . '/../app/Helpers/JwtHelper.php';
+require_once __DIR__ . '/../app/Helpers/ProgramImageHelper.php';
 require_once __DIR__ . '/../Model/Chileorent.php';
 use App\Helpers\JwtHelper;
+use App\Helpers\ProgramImageHelper;
+
+/**
+ * Helper konsisten untuk memformat payload Program API beserta public URL gambar (Task 04)
+ */
+function formatProgramPayload(array $item): array
+{
+    if (!isset($item['name']) && isset($item['nama'])) {
+        $item['name'] = $item['nama'];
+    }
+    $imagePath = $item['image'] ?? null;
+    $item['image']     = $imagePath;
+    $item['image_url'] = $imagePath ? 'storage/' . ltrim($imagePath, '/') : null;
+    return $item;
+}
 
 /**
  * ==============================================================================
@@ -83,13 +99,9 @@ switch ($method) {
         if (!empty($id)) {
             $item = $model->getDatabaseProgramById($id);
             if ($item) {
-                // Sediakan kompatibilitas 'name' dan 'nama' sesuai slide
-                if (!isset($item['name']) && isset($item['nama'])) {
-                    $item['name'] = $item['nama'];
-                }
                 http_response_code(200);
                 echo json_encode([
-                    'data' => $item
+                    'data' => formatProgramPayload($item)
                 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
             } else {
                 http_response_code(404);
@@ -98,14 +110,8 @@ switch ($method) {
                 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
             }
         } else {
-            $programs = $model->getDatabasePrograms();
-            // Format data sesuai slide (memiliki 'name' dan 'nama')
-            $formatted = array_map(function ($p) {
-                if (!isset($p['name']) && isset($p['nama'])) {
-                    $p['name'] = $p['nama'];
-                }
-                return $p;
-            }, $programs);
+            $programs  = $model->getDatabasePrograms();
+            $formatted = array_map('formatProgramPayload', $programs);
 
             http_response_code(200);
             echo json_encode([
@@ -116,7 +122,8 @@ switch ($method) {
 
     /**
      * ==========================================================================
-     * POST: Simpan Program Baru dengan Validasi (Task 02)
+     * POST: Simpan Program Baru + Upload & Validasi Gambar (Task 02 & Task 03 P12)
+     * Mendukung multipart/form-data (file 'image') dengan validasi required|image|max:2048
      * ==========================================================================
      */
     case 'POST':
@@ -126,17 +133,26 @@ switch ($method) {
 
         // Validasi nama (required|max:100)
         if ($nama === '') {
-            $errors['nama'][] = "Nama wajib diisi.";
+            $errors['nama'][] = "Nama program wajib diisi.";
         } elseif (mb_strlen($nama) > 100) {
-            $errors['nama'][] = "Nama maksimal 100 karakter.";
+            $errors['nama'][] = "Nama program maksimal 100 karakter.";
         }
 
         // Validasi deskripsi (required)
         if ($deskripsi === '') {
-            $errors['deskripsi'][] = "Deskripsi wajib diisi.";
+            $errors['deskripsi'][] = "Deskripsi program wajib diisi.";
+        }
+
+        // Task 02 & Task 03 (Pertemuan 12): Validasi & simpan file 'image' (required|image|max:2048)
+        $uploadResult = ProgramImageHelper::validateAndStore($_FILES['image'] ?? null, true);
+        if (!$uploadResult['ok']) {
+            $errors['image'][] = $uploadResult['error'];
         }
 
         if (!empty($errors)) {
+            if (!empty($uploadResult['path'])) {
+                ProgramImageHelper::deleteStoredImage($uploadResult['path']);
+            }
             http_response_code(422);
             echo json_encode([
                 'message' => 'The given data was invalid.',
@@ -147,23 +163,20 @@ switch ($method) {
 
         $newProgram = $model->createDatabaseProgram([
             'nama'      => $nama,
-            'deskripsi' => $deskripsi
+            'deskripsi' => $deskripsi,
+            'image'     => $uploadResult['path'],
         ]);
-
-        if (!isset($newProgram['name']) && isset($newProgram['nama'])) {
-            $newProgram['name'] = $newProgram['nama'];
-        }
 
         http_response_code(200);
         echo json_encode([
             'message' => 'Berhasil',
-            'data'    => $newProgram
+            'data'    => formatProgramPayload($newProgram)
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         break;
 
     /**
      * ==========================================================================
-     * PUT / PATCH: Update Program dengan Validasi (Task 02)
+     * PUT / PATCH: Update Program + Opsional Ganti Gambar (Task 02 & Task 03 P12)
      * ==========================================================================
      */
     case 'PUT':
@@ -191,17 +204,26 @@ switch ($method) {
 
         // Validasi nama (required|max:100)
         if ($nama === '') {
-            $errors['nama'][] = "Nama wajib diisi.";
+            $errors['nama'][] = "Nama program wajib diisi.";
         } elseif (mb_strlen($nama) > 100) {
-            $errors['nama'][] = "Nama maksimal 100 karakter.";
+            $errors['nama'][] = "Nama program maksimal 100 karakter.";
         }
 
         // Validasi deskripsi (required)
         if ($deskripsi === '') {
-            $errors['deskripsi'][] = "Deskripsi wajib diisi.";
+            $errors['deskripsi'][] = "Deskripsi program wajib diisi.";
+        }
+
+        // Gambar bersifat opsional saat update, namun jika diunggah tetap wajib valid (image|max:2048)
+        $uploadResult = ProgramImageHelper::validateAndStore($_FILES['image'] ?? null, false);
+        if (!$uploadResult['ok']) {
+            $errors['image'][] = $uploadResult['error'];
         }
 
         if (!empty($errors)) {
+            if (!empty($uploadResult['path'])) {
+                ProgramImageHelper::deleteStoredImage($uploadResult['path']);
+            }
             http_response_code(422);
             echo json_encode([
                 'message' => 'The given data was invalid.',
@@ -210,25 +232,30 @@ switch ($method) {
             exit;
         }
 
-        $updatedProgram = $model->updateDatabaseProgram($id, [
+        $finalImagePath = $existing['image'] ?? null;
+        if (!empty($uploadResult['path'])) {
+            ProgramImageHelper::deleteStoredImage($finalImagePath);
+            $finalImagePath = $uploadResult['path'];
+        }
+
+        $model->updateDatabaseProgram($id, [
             'nama'      => $nama,
-            'deskripsi' => $deskripsi
+            'deskripsi' => $deskripsi,
+            'image'     => $finalImagePath,
         ]);
 
-        if (!isset($updatedProgram['name']) && isset($updatedProgram['nama'])) {
-            $updatedProgram['name'] = $updatedProgram['nama'];
-        }
+        $updatedProgram = $model->getDatabaseProgramById($id);
 
         http_response_code(200);
         echo json_encode([
             'message' => 'Berhasil diperbarui',
-            'data'    => $updatedProgram
+            'data'    => formatProgramPayload($updatedProgram)
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         break;
 
     /**
      * ==========================================================================
-     * DELETE: Hapus Program dari Database (Task 02)
+     * DELETE: Hapus Program dari Database & File Gambar di Storage
      * ==========================================================================
      */
     case 'DELETE':
@@ -240,11 +267,13 @@ switch ($method) {
             exit;
         }
 
-        $deleted = $model->deleteDatabaseProgram($id);
+        $existing = $model->getDatabaseProgramById($id);
+        $deleted  = $model->deleteDatabaseProgram($id);
         if ($deleted) {
+            ProgramImageHelper::deleteStoredImage($existing['image'] ?? null);
             http_response_code(200);
             echo json_encode([
-                'message' => "Program #{$id} berhasil dihapus dari database."
+                'message' => "Program #{$id} berhasil dihapus dari database dan storage."
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         } else {
             http_response_code(404);

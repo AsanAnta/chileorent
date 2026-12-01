@@ -3,27 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Program Management & RESTful API - <?= htmlspecialchars($name) ?> | Pertemuan 10</title>
+    <title>Program Management, Upload Gambar &amp; API - <?= htmlspecialchars($name) ?> | Pertemuan 12</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-50 text-gray-800 font-sans antialiased min-h-screen flex flex-col justify-between">
 
-    <!-- TOPBAR INDIKATOR PERTEMUAN 10 -->
+    <!-- TOPBAR INDIKATOR TERINTEGRASI (PERTEMUAN 9-12) -->
     <aside class="bg-indigo-950 text-indigo-100 text-xs py-2 px-4 border-b border-indigo-800 sticky top-0 z-50">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
                 <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-600 font-mono text-[10px] font-bold text-white uppercase shadow-sm">
                     <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-                    PERTEMUAN 10: CONTROLLER, VALIDATION &amp; RESTFUL API
+                    PERTEMUAN 12: FILE UPLOAD, VALIDATION &amp; DISPLAY
                 </span>
                 <span>
-                    <strong>Web Programming</strong>: Task 01 Controller CRUD &bull; Task 02 Request &amp; Validation &bull; Task 03 RESTful API
+                    <strong>Program Management Terintegrasi</strong>: Upload Gambar &bull; Validasi &bull; Storage Display &bull; JWT REST API
                 </span>
             </div>
             <div class="flex items-center gap-3 text-[11px] text-indigo-200">
                 <span class="text-amber-300 font-semibold">Tema: <?= htmlspecialchars($name) ?></span>
-                <a href="#api-tester" class="underline font-semibold text-emerald-300 hover:text-white transition">Uji REST API &darr;</a>
+                <a href="#jwt-api-tester" class="underline font-semibold text-emerald-300 hover:text-white transition">Uji JWT API &darr;</a>
                 <a href="index.php" class="underline hover:text-white transition">&larr; Beranda Utama</a>
             </div>
         </div>
@@ -37,12 +37,12 @@
                     <?= htmlspecialchars($name) ?>
                 </a>
                 <span class="hidden sm:inline text-xs text-gray-500 border-l border-gray-300 pl-3">
-                    Program Management &amp; RESTful API Engine
+                    Program Management (CRUD, Image Upload &amp; JWT API)
                 </span>
             </div>
             <div class="flex items-center gap-2">
-                <a href="#api-tester" class="px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition">
-                    ⚡ REST API Tester
+                <a href="#jwt-api-tester" class="px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition">
+                    🔒 JWT &amp; API Tester
                 </a>
                 <a href="index.php" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-100 transition">
                     Beranda MVC
@@ -68,36 +68,44 @@
             </div>
         <?php endif; ?>
 
-        <!-- NOTIFIKASI FLASH ERROR (TASK 02: VALIDATION ERROR) -->
+        <!-- NOTIFIKASI FLASH ERROR (VALIDASI INPUT & FILE UPLOAD) -->
         <?php if (!empty($errorMessage)): ?>
-            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-center justify-between shadow-sm animate-fade-in">
-                <div class="flex items-center gap-2.5">
-                    <span class="text-lg">❌</span>
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start justify-between gap-3 shadow-sm animate-fade-in">
+                <div class="flex items-start gap-2.5">
+                    <span class="text-lg leading-none mt-0.5">❌</span>
                     <div>
-                        <p class="font-bold">Validasi Input Gagal (HTTP 422):</p>
-                        <p class="text-xs mt-0.5"><?= htmlspecialchars($errorMessage) ?></p>
+                        <p class="font-bold">Validasi Input Gagal:</p>
+                        <?php if (!empty($fieldErrors) && is_array($fieldErrors)): ?>
+                            <ul class="list-disc pl-4 text-xs mt-1 space-y-0.5">
+                                <?php foreach ($fieldErrors as $errText): ?>
+                                    <li><?= htmlspecialchars($errText) ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php else: ?>
+                            <p class="text-xs mt-0.5"><?= htmlspecialchars($errorMessage) ?></p>
+                        <?php endif; ?>
                     </div>
                 </div>
                 <button type="button" onclick="this.parentElement.remove()" class="text-rose-600 hover:text-rose-950 font-bold">&times;</button>
             </div>
         <?php endif; ?>
 
-        <!-- FORM TAMBAH PROGRAM (JIKA ACTION CREATE) -->
+        <!-- FORM TAMBAH PROGRAM (TERINTEGRASI TASK 01-04: CREATE + MULTIPART UPLOAD + VALIDATION) -->
         <?php if ($action === 'create'): ?>
             <div class="max-w-2xl mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm space-y-6">
                 <div>
                     <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-100">
-                        Task 01 &amp; Task 02: CREATE WITH VALIDATION
+                        Task 02 &amp; Task 03: Multipart File Upload &amp; Validation
                     </span>
                     <h2 class="text-2xl font-black text-gray-900 mt-2">
                         Tambah Program <?= htmlspecialchars($name) ?>
                     </h2>
                     <p class="text-xs text-gray-500 mt-1">
-                        Input divalidasi dengan aturan <code>nama: required|max:100</code> dan <code>deskripsi: required</code>.
+                        Validasi aktif: <code>nama: required|max:100</code>, <code>deskripsi: required</code>, dan <code>image: required|image|max:2048</code>.
                     </p>
                 </div>
 
-                <form action="index.php?action=store" method="POST" class="space-y-4">
+                <form action="index.php?action=store" method="POST" enctype="multipart/form-data" class="space-y-4">
                     <div>
                         <div class="flex items-center justify-between mb-1">
                             <label for="nama" class="block text-xs font-bold text-gray-700 uppercase tracking-wider">
@@ -105,18 +113,52 @@
                             </label>
                             <span class="text-[11px] text-gray-400">Maksimal 100 karakter</span>
                         </div>
-                        <input type="text" id="nama" name="nama" required maxlength="100"
+                        <input type="text" id="nama" name="nama" maxlength="100"
+                               value="<?= htmlspecialchars($oldInput['nama'] ?? '') ?>"
                                placeholder="Contoh: Konsinyasi Titip Sewa Kostum / Prioritas Frieren"
-                               class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                               class="w-full px-4 py-2.5 text-sm border <?= !empty($fieldErrors['nama']) ? 'border-rose-400 bg-rose-50/40' : 'border-gray-300' ?> rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <?php if (!empty($fieldErrors['nama'])): ?>
+                            <p class="mt-1 text-xs font-medium text-rose-600"><?= htmlspecialchars($fieldErrors['nama']) ?></p>
+                        <?php endif; ?>
                     </div>
 
                     <div>
                         <label for="deskripsi" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
                             Deskripsi <span class="text-rose-500">*</span>
                         </label>
-                        <textarea id="deskripsi" name="deskripsi" rows="4" required
+                        <textarea id="deskripsi" name="deskripsi" rows="4"
                                   placeholder="Meningkatkan akses sewa kostum / rincian layanan..."
-                                  class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                                  class="w-full px-4 py-2.5 text-sm border <?= !empty($fieldErrors['deskripsi']) ? 'border-rose-400 bg-rose-50/40' : 'border-gray-300' ?> rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"><?= htmlspecialchars($oldInput['deskripsi'] ?? '') ?></textarea>
+                        <?php if (!empty($fieldErrors['deskripsi'])): ?>
+                            <p class="mt-1 text-xs font-medium text-rose-600"><?= htmlspecialchars($fieldErrors['deskripsi']) ?></p>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- TASK 02 & 03: INPUT FILE UPLOAD GAMBAR -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="image" class="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                Gambar Program <span class="text-rose-500">*</span>
+                            </label>
+                            <span class="text-[11px] text-gray-400">JPG / PNG / GIF / WEBP &bull; Maks 2048 KB</span>
+                        </div>
+                        <input type="file" id="image" name="image" accept="image/*"
+                               onchange="previewSelectedImage(this, 'create-image-preview')"
+                               class="w-full px-3.5 py-2 text-sm border <?= !empty($fieldErrors['image']) ? 'border-rose-400 bg-rose-50/40' : 'border-gray-300 bg-gray-50' ?> rounded-xl file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition">
+                        <?php if (!empty($fieldErrors['image'])): ?>
+                            <p class="mt-1.5 text-xs font-semibold text-rose-600"><?= htmlspecialchars($fieldErrors['image']) ?></p>
+                        <?php else: ?>
+                            <p class="mt-1 text-[11px] text-gray-400">
+                                Dikirim via <code>multipart/form-data</code> lalu disimpan ke <code>storage/programs/</code>.
+                            </p>
+                        <?php endif; ?>
+                        <div id="create-image-preview" class="hidden mt-3 p-3 rounded-2xl bg-gray-50 border border-gray-200 flex items-center gap-3">
+                            <img src="" alt="Preview Gambar" class="w-16 h-16 object-cover rounded-xl border border-gray-200">
+                            <div class="text-xs text-gray-600">
+                                <p class="font-semibold text-gray-800">Preview File Dipilih</p>
+                                <p class="file-meta font-mono text-[11px] text-gray-500"></p>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="pt-3 flex items-center justify-end gap-3 border-t border-gray-100">
@@ -131,22 +173,22 @@
             </div>
         <?php endif; ?>
 
-        <!-- FORM EDIT PROGRAM (JIKA ACTION EDIT) -->
+        <!-- FORM EDIT PROGRAM (TERINTEGRASI UPLOAD GAMBAR & PREVIEW GAMBAR LAMA) -->
         <?php if ($action === 'edit' && !empty($editProgram)): ?>
             <div class="max-w-2xl mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm space-y-6">
                 <div>
                     <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-100">
-                        Task 01 &amp; Task 02: UPDATE WITH VALIDATION
+                        Task 02 &amp; Task 04: Update Program &amp; Gambar
                     </span>
                     <h2 class="text-2xl font-black text-gray-900 mt-2">
                         Edit Program <?= htmlspecialchars($name) ?>
                     </h2>
                     <p class="text-xs text-gray-500 mt-1">
-                        Memperbarui data program ID #<?= htmlspecialchars($editProgram['id']) ?> melalui <code>ProgramController@update</code>.
+                        Memperbarui data program ID #<?= htmlspecialchars($editProgram['id']) ?> beserta gambar di storage.
                     </p>
                 </div>
 
-                <form action="index.php?action=update&id=<?= urlencode($editProgram['id']) ?>" method="POST" class="space-y-4">
+                <form action="index.php?action=update&id=<?= urlencode($editProgram['id']) ?>" method="POST" enctype="multipart/form-data" class="space-y-4">
                     <div>
                         <div class="flex items-center justify-between mb-1">
                             <label for="edit-nama" class="block text-xs font-bold text-gray-700 uppercase tracking-wider">
@@ -154,17 +196,65 @@
                             </label>
                             <span class="text-[11px] text-gray-400">Maksimal 100 karakter</span>
                         </div>
-                        <input type="text" id="edit-nama" name="nama" required maxlength="100"
-                               value="<?= htmlspecialchars($editProgram['nama']) ?>"
-                               class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <input type="text" id="edit-nama" name="nama" maxlength="100"
+                               value="<?= htmlspecialchars($oldInput['nama'] ?? $editProgram['nama']) ?>"
+                               class="w-full px-4 py-2.5 text-sm border <?= !empty($fieldErrors['nama']) ? 'border-rose-400 bg-rose-50/40' : 'border-gray-300' ?> rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <?php if (!empty($fieldErrors['nama'])): ?>
+                            <p class="mt-1 text-xs font-medium text-rose-600"><?= htmlspecialchars($fieldErrors['nama']) ?></p>
+                        <?php endif; ?>
                     </div>
 
                     <div>
                         <label for="edit-deskripsi" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
                             Deskripsi <span class="text-rose-500">*</span>
                         </label>
-                        <textarea id="edit-deskripsi" name="deskripsi" rows="4" required
-                                  class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"><?= htmlspecialchars($editProgram['deskripsi']) ?></textarea>
+                        <textarea id="edit-deskripsi" name="deskripsi" rows="4"
+                                  class="w-full px-4 py-2.5 text-sm border <?= !empty($fieldErrors['deskripsi']) ? 'border-rose-400 bg-rose-50/40' : 'border-gray-300' ?> rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"><?= htmlspecialchars($oldInput['deskripsi'] ?? $editProgram['deskripsi']) ?></textarea>
+                        <?php if (!empty($fieldErrors['deskripsi'])): ?>
+                            <p class="mt-1 text-xs font-medium text-rose-600"><?= htmlspecialchars($fieldErrors['deskripsi']) ?></p>
+                        <?php endif; ?>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="edit-image" class="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                Gambar Program <span class="text-gray-400 font-normal">(Opsional saat edit)</span>
+                            </label>
+                            <span class="text-[11px] text-gray-400">JPG / PNG / GIF / WEBP &bull; Maks 2048 KB</span>
+                        </div>
+
+                        <?php if (!empty($editProgram['image'])): ?>
+                            <div class="mb-3 flex items-center gap-3 p-3 rounded-2xl bg-gray-50 border border-gray-200">
+                                <img src="storage/<?= htmlspecialchars($editProgram['image']) ?>"
+                                     alt="<?= htmlspecialchars($editProgram['nama']) ?>"
+                                     class="w-16 h-16 object-cover rounded-xl border border-gray-200">
+                                <div class="text-xs text-gray-600">
+                                    <p class="font-semibold text-gray-800">Gambar tersimpan di storage</p>
+                                    <a href="storage/<?= htmlspecialchars($editProgram['image']) ?>" target="_blank"
+                                       class="font-mono text-[11px] text-indigo-600 hover:underline">
+                                        storage/<?= htmlspecialchars($editProgram['image']) ?>
+                                    </a>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+
+                        <input type="file" id="edit-image" name="image" accept="image/*"
+                               onchange="previewSelectedImage(this, 'edit-image-preview')"
+                               class="w-full px-3.5 py-2 text-sm border <?= !empty($fieldErrors['image']) ? 'border-rose-400 bg-rose-50/40' : 'border-gray-300 bg-gray-50' ?> rounded-xl file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition">
+                        <?php if (!empty($fieldErrors['image'])): ?>
+                            <p class="mt-1.5 text-xs font-semibold text-rose-600"><?= htmlspecialchars($fieldErrors['image']) ?></p>
+                        <?php else: ?>
+                            <p class="mt-1 text-[11px] text-gray-400">
+                                Kosongkan jika tetap menggunakan gambar yang sudah ada.
+                            </p>
+                        <?php endif; ?>
+                        <div id="edit-image-preview" class="hidden mt-3 p-3 rounded-2xl bg-gray-50 border border-gray-200 flex items-center gap-3">
+                            <img src="" alt="Preview Gambar Baru" class="w-16 h-16 object-cover rounded-xl border border-gray-200">
+                            <div class="text-xs text-gray-600">
+                                <p class="font-semibold text-gray-800">Preview Gambar Pengganti</p>
+                                <p class="file-meta font-mono text-[11px] text-gray-500"></p>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="pt-3 flex items-center justify-end gap-3 border-t border-gray-100">
@@ -182,24 +272,27 @@
         <!-- HEADER DAFTAR PROGRAM -->
         <div class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <div class="inline-flex items-center gap-2">
+                <div class="inline-flex flex-wrap items-center gap-2">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-100">
-                        Task 01: ProgramController CRUD
+                        Task 01: Image Field
                     </span>
                     <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
-                        Task 02: Validation Active
+                        Task 02 &amp; 03: Upload &amp; File Validation
+                    </span>
+                    <span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200">
+                        Task 04: Display Storage Image
                     </span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-black text-gray-900 mt-2">
                     Program <?= htmlspecialchars($name) ?>
                 </h1>
                 <p class="text-xs sm:text-sm text-gray-500 mt-1">
-                    Dikelola oleh <code>ProgramController.php</code> melalui alur: <strong>Route &rarr; Controller &rarr; Eloquent &rarr; Database</strong>.
+                    Seluruh Task 01–04 terintegrasi pada fitur Program Management: kolom <code>image</code>, unggah <code>multipart/form-data</code>, validasi <code>image|max:2048</code>, dan tampilan dari <code>storage/</code>.
                 </p>
             </div>
 
             <div class="shrink-0 flex items-center gap-2">
-                <a href="#api-tester" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-bold text-xs shadow-sm transition">
+                <a href="#jwt-api-tester" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-bold text-xs shadow-sm transition">
                     <span>⚡</span>
                     <span>Uji API</span>
                 </a>
@@ -210,13 +303,14 @@
             </div>
         </div>
 
-        <!-- TABEL HASIL PROGRAM MANAGEMENT (TASK 01) -->
+        <!-- TABEL HASIL PROGRAM MANAGEMENT TERINTEGRASI (TASK 01-04) -->
         <div class="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm text-gray-700">
                     <thead class="bg-gray-50 text-xs font-bold uppercase text-gray-500 border-b border-gray-200">
                         <tr>
                             <th scope="col" class="px-6 py-4 w-16 text-center">No</th>
+                            <th scope="col" class="px-6 py-4 w-32">Gambar</th>
                             <th scope="col" class="px-6 py-4 w-1/4">Nama Program</th>
                             <th scope="col" class="px-6 py-4">Deskripsi</th>
                             <th scope="col" class="px-6 py-4 w-44 text-center">Aksi</th>
@@ -229,6 +323,23 @@
                                     <td class="px-6 py-4 text-center font-bold text-gray-400 font-mono text-xs">
                                         <?= $idx + 1 ?>
                                     </td>
+                                    <td class="px-6 py-4">
+                                        <?php if (!empty($p['image'])): ?>
+                                            <a href="storage/<?= htmlspecialchars($p['image']) ?>" target="_blank" title="Buka file di storage publik" class="block group w-20">
+                                                <img src="storage/<?= htmlspecialchars($p['image']) ?>"
+                                                     alt="<?= htmlspecialchars($p['nama']) ?>"
+                                                     class="w-20 h-16 object-cover rounded-xl border border-gray-200 shadow-sm group-hover:ring-2 group-hover:ring-indigo-500 transition">
+                                                <span class="block mt-1 font-mono text-[10px] text-indigo-600 truncate">
+                                                    <?= htmlspecialchars(basename($p['image'])) ?>
+                                                </span>
+                                            </a>
+                                        <?php else: ?>
+                                            <div class="w-20 h-16 rounded-xl bg-gray-100 border border-dashed border-gray-300 flex flex-col items-center justify-center text-[10px] text-gray-400 text-center px-1">
+                                                <span>Belum ada</span>
+                                                <a href="index.php?action=edit&id=<?= urlencode($p['id']) ?>" class="text-indigo-500 hover:underline font-semibold mt-0.5">Upload</a>
+                                            </div>
+                                        <?php endif; ?>
+                                    </td>
                                     <td class="px-6 py-4 font-bold text-gray-900">
                                         <?= htmlspecialchars($p['nama']) ?>
                                     </td>
@@ -237,15 +348,15 @@
                                     </td>
                                     <td class="px-6 py-4 text-center whitespace-nowrap">
                                         <div class="inline-flex items-center gap-2">
-                                            <!-- Tombol Edit Sesuai Slide (Biru) -->
+                                            <!-- Tombol Edit -->
                                             <a href="index.php?action=edit&id=<?= urlencode($p['id']) ?>"
                                                class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
                                                 Edit
                                             </a>
 
-                                            <!-- Tombol Hapus Sesuai Slide (Merah) -->
+                                            <!-- Tombol Hapus -->
                                             <a href="index.php?action=destroy&id=<?= urlencode($p['id']) ?>"
-                                               onclick="return confirm('Apakah Anda yakin ingin menghapus program \'<?= htmlspecialchars(addslashes($p['nama'])) ?>\' dari database?')"
+                                               onclick="return confirm('Apakah Anda yakin ingin menghapus program \'<?= htmlspecialchars(addslashes($p['nama'])) ?>\' beserta gambarnya?')"
                                                class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition">
                                                 Hapus
                                             </a>
@@ -255,7 +366,7 @@
                             <?php endforeach; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="4" class="px-6 py-12 text-center text-gray-400 text-sm">
+                                <td colspan="5" class="px-6 py-12 text-center text-gray-400 text-sm">
                                     <p class="text-3xl mb-2">📭</p>
                                     <p class="font-bold text-gray-700">Belum ada data program di database.</p>
                                     <p class="text-xs text-gray-400 mt-1">Klik tombol <strong>+ Tambah Program</strong> untuk menambahkan.</p>
@@ -478,57 +589,61 @@
             </div>
         </section>
 
-        <!-- KARTU CHECKLIST IMPLEMENTASI PERTEMUAN 11 SESUAI 3 SLIDE -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
-            <!-- Checklist Task 01: Implement JWT Login -->
-            <div class="p-6 bg-white rounded-3xl border border-gray-200 shadow-sm space-y-3">
+        <!-- KARTU CHECKLIST INTEGRASI PERTEMUAN 12 (TASK 01-04) & PERTEMUAN 11 (JWT) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-2">
+            <!-- Checklist Task 01 -->
+            <div class="p-5 bg-white rounded-3xl border border-gray-200 shadow-sm space-y-2.5">
                 <div class="flex items-center justify-between">
                     <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center font-bold text-xs">01</span>
-                    <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">JWT LOGIN</span>
+                    <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">DATABASE</span>
                 </div>
-                <h3 class="font-bold text-gray-900 text-sm">Task 01: Implement JWT Login</h3>
+                <h3 class="font-bold text-gray-900 text-sm">Task 01: Add Image Field</h3>
                 <ul class="text-xs text-gray-600 space-y-1.5 pt-1">
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Endpoint <code>POST /api/login</code> dibuat</li>
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Verify user in database berhasil</li>
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Generate JWT Token (HMAC-SHA256)</li>
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Email &amp; Password benar &rarr; 200 OK</li>
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Password salah &rarr; 401 Unauthorized</li>
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ User tidak ditemukan &rarr; 401 Unauthorized</li>
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Return: <code>access_token, token_type</code></li>
+                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Migration kolom <code>image</code> (nullable)</li>
+                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Model <code>$fillable</code> mencakup <code>image</code></li>
+                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Penyimpanan JSON &amp; SQL sinkron</li>
                 </ul>
             </div>
 
-            <!-- Checklist Task 02: Protect Program API -->
-            <div class="p-6 bg-white rounded-3xl border border-gray-200 shadow-sm space-y-3">
+            <!-- Checklist Task 02 -->
+            <div class="p-5 bg-white rounded-3xl border border-gray-200 shadow-sm space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs">02</span>
-                    <span class="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded">MIDDLEWARE</span>
+                    <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center font-bold text-xs">02</span>
+                    <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">UPLOAD</span>
                 </div>
-                <h3 class="font-bold text-gray-900 text-sm">Task 02: Protect Program API</h3>
+                <h3 class="font-bold text-gray-900 text-sm">Task 02: Build File Upload</h3>
                 <ul class="text-xs text-gray-600 space-y-1.5 pt-1">
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Middleware <code>JwtMiddleware.php</code> dibuat</li>
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Rute dilindungi di <code>routes/api.php</code></li>
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ <strong>Tanpa token</strong> &rarr; ditolak (401)</li>
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ <strong>Token invalid</strong> &rarr; ditolak (401)</li>
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ <strong>Token valid</strong> &rarr; diterima (200 OK)</li>
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Melindungi: GET, POST, PUT, DELETE</li>
+                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Form <code>multipart/form-data</code></li>
+                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Input file <code>name="image"</code></li>
+                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Disimpan ke <code>storage/programs/</code></li>
                 </ul>
             </div>
 
-            <!-- Checklist Task 03: Test JWT Authentication -->
-            <div class="p-6 bg-white rounded-3xl border border-gray-200 shadow-sm space-y-3">
+            <!-- Checklist Task 03 -->
+            <div class="p-5 bg-white rounded-3xl border border-gray-200 shadow-sm space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">03</span>
-                    <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">TESTING</span>
+                    <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs">03</span>
+                    <span class="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded">VALIDATION</span>
                 </div>
-                <h3 class="font-bold text-gray-900 text-sm">Task 03: Test JWT Authentication</h3>
+                <h3 class="font-bold text-gray-900 text-sm">Task 03: Add File Validation</h3>
                 <ul class="text-xs text-gray-600 space-y-1.5 pt-1">
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ <strong>01 Login</strong>: POST /api/login (200 OK)</li>
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ <strong>02 Copy Token</strong>: Simpan access_token</li>
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ <strong>03 With Token</strong>: GET /api/programs (200 OK)</li>
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ <strong>04 Remove Token</strong>: Ditolak 401 Unauthorized</li>
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ <strong>05 Invalid Token</strong>: Ditolak 401 Token invalid</li>
-                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Simulator terintegrasi Postman &amp; Insomnia</li>
+                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Tolak request tanpa file (<code>required</code>)</li>
+                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Tolak file selain gambar (<code>image</code>)</li>
+                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Tolak ukuran &gt; 2048 KB (<code>max:2048</code>)</li>
+                </ul>
+            </div>
+
+            <!-- Checklist Task 04 -->
+            <div class="p-5 bg-white rounded-3xl border border-gray-200 shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">04</span>
+                    <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">DISPLAY</span>
+                </div>
+                <h3 class="font-bold text-gray-900 text-sm">Task 04: Display Uploaded Image</h3>
+                <ul class="text-xs text-gray-600 space-y-1.5 pt-1">
+                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Ambil path <code>image</code> dari database</li>
+                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Render via URL publik <code>storage/</code></li>
+                    <li class="flex items-center gap-1.5 text-emerald-700">✓ Terintegrasi di tabel CRUD &amp; edit</li>
                 </ul>
             </div>
         </div>
@@ -538,12 +653,40 @@
     <!-- FOOTER -->
     <footer class="bg-gray-900 text-gray-400 py-6 border-t border-gray-800 text-xs text-center">
         <div class="max-w-7xl mx-auto px-4">
-            <p>&copy; <?= date('Y') ?> <?= htmlspecialchars($name) ?>. Pertemuan 11 - Web Programming: Implement JWT Login, Protect Program API with JWT Middleware &amp; Testing.</p>
+            <p>&copy; <?= date('Y') ?> <?= htmlspecialchars($name) ?>. Pertemuan 12 - Web Programming: File Upload, Validation &amp; Storage Display terintegrasi pada Program Management.</p>
         </div>
     </footer>
 
-    <!-- SCRIPT RUNNER UNTUK JWT & REST API TESTER -->
+    <!-- SCRIPT RUNNER UNTUK PREVIEW UPLOAD & JWT API TESTER -->
     <script>
+        function previewSelectedImage(input, previewContainerId) {
+            const container = document.getElementById(previewContainerId);
+            if (!container) return;
+
+            const imgEl  = container.querySelector('img');
+            const metaEl = container.querySelector('.file-meta');
+
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const sizeKb = (file.size / 1024).toFixed(1);
+                metaEl.textContent = `${file.name} (${sizeKb} KB, ${file.type || 'unknown'})`;
+
+                if (file.type && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        imgEl.src = e.target.result;
+                        imgEl.classList.remove('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    imgEl.src = '';
+                    imgEl.classList.add('hidden');
+                }
+                container.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+            }
+        }
         // State Global JWT Token
         let currentJwtToken = null;
 
@@ -716,7 +859,7 @@
                     });
                 }
                 // ==============================================================
-                // PENGUJIAN TAMBAHAN TASK 02: POST PROGRAM DENGAN TOKEN
+                // PENGUJIAN TAMBAHAN TASK 02: POST PROGRAM + UPLOAD IMAGE DENGAN TOKEN
                 // ==============================================================
                 else if (scenario === 'POST_WITH_TOKEN') {
                     if (!currentJwtToken) {
@@ -730,14 +873,30 @@
                         updateJwtUI();
                     }
 
-                    url = "api/programs.php";
-                    reqInfoEl.textContent = "POST /api/programs.php [Authorization: Bearer <token>]";
-                    options.method = 'POST';
-                    options.headers['Authorization'] = 'Bearer ' + currentJwtToken;
-                    options.body = JSON.stringify({
-                        nama: "Program PresidentKu #" + Math.floor(Math.random() * 900 + 100),
-                        deskripsi: "Program terproteksi yang berhasil dibuat menggunakan JWT Authentication."
+                    // Bangun file gambar PNG 1x1 valid via canvas untuk uji multipart/form-data
+                    const sampleBlob = await new Promise((resolve) => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 64;
+                        canvas.height = 64;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#4f46e5';
+                        ctx.fillRect(0, 0, 64, 64);
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = 'bold 14px sans-serif';
+                        ctx.fillText('IMG', 18, 37);
+                        canvas.toBlob(resolve, 'image/png');
                     });
+
+                    const formData = new FormData();
+                    formData.append('nama', "Program Upload #" + Math.floor(Math.random() * 900 + 100));
+                    formData.append('deskripsi', "Program dibuat via API multipart/form-data beserta upload gambar.");
+                    formData.append('image', sampleBlob, 'sample-program.png');
+
+                    url = "api/programs.php";
+                    reqInfoEl.textContent = "POST /api/programs.php [multipart/form-data + Bearer <token>]";
+                    options.method = 'POST';
+                    options.headers = { 'Authorization': 'Bearer ' + currentJwtToken };
+                    options.body = formData;
                 }
                 // ==============================================================
                 // PENGUJIAN TAMBAHAN TASK 02: POST PROGRAM TANPA TOKEN

@@ -37,7 +37,7 @@
             </div>
         @endif
 
-        <form action="{{ route('programs.store') }}" method="POST" class="space-y-5">
+        <form action="{{ route('programs.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
             @csrf
 
             <!-- Nama Program -->
@@ -52,6 +52,9 @@
                        placeholder="Contoh: Konsinyasi Titip Sewa Kostum / Prioritas Frieren"
                        required
                        class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
+                @error('nama')
+                    <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
+                @enderror
             </div>
 
             <!-- Deskripsi Program -->
@@ -65,6 +68,27 @@
                           placeholder="Jelaskan tujuan, sasaran, atau rincian program ini..."
                           required
                           class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">{{ old('deskripsi') }}</textarea>
+                @error('deskripsi')
+                    <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- Upload Gambar Program (Task 02 & Task 03) -->
+            <div>
+                <label for="image" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    Gambar Program <span class="text-rose-500">*</span>
+                </label>
+                <input type="file"
+                       id="image"
+                       name="image"
+                       accept="image/*"
+                       class="w-full px-3.5 py-2 text-sm border border-gray-300 rounded-xl bg-gray-50 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition">
+                <p class="mt-1 text-[11px] text-gray-400">
+                    Format harus gambar (JPG, JPEG, PNG, GIF, WEBP) dengan ukuran maksimal 2048 KB (2 MB).
+                </p>
+                @error('image')
+                    <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
+                @enderror
             </div>
 
             <!-- Tombol Aksi Sesuai Slide (Simpan) -->

@@ -37,7 +37,7 @@
             </div>
         @endif
 
-        <form action="{{ route('programs.update', $program->id) }}" method="POST" class="space-y-5">
+        <form action="{{ route('programs.update', $program->id) }}" method="POST" enctype="multipart/form-data" class="space-y-5">
             @csrf
             @method('PUT')
 
@@ -52,6 +52,9 @@
                        value="{{ old('nama', $program->nama) }}"
                        required
                        class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
+                @error('nama')
+                    <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
+                @enderror
             </div>
 
             <!-- Deskripsi Program -->
@@ -64,6 +67,38 @@
                           rows="4"
                           required
                           class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">{{ old('deskripsi', $program->deskripsi) }}</textarea>
+                @error('deskripsi')
+                    <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- Gambar Program Saat Ini & Input Pengganti -->
+            <div>
+                <label for="image" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    Gambar Program <span class="text-gray-400 font-normal">(Opsional saat edit)</span>
+                </label>
+                @if ($program->image)
+                    <div class="mb-3 flex items-center gap-3 p-3 rounded-2xl bg-gray-50 border border-gray-200">
+                        <img src="{{ asset('storage/' . $program->image) }}"
+                             alt="{{ $program->nama }}"
+                             class="w-16 h-16 object-cover rounded-xl border border-gray-200">
+                        <div class="text-xs text-gray-600">
+                            <p class="font-semibold text-gray-800">Gambar tersimpan saat ini</p>
+                            <p class="font-mono text-[11px] text-gray-400">{{ $program->image }}</p>
+                        </div>
+                    </div>
+                @endif
+                <input type="file"
+                       id="image"
+                       name="image"
+                       accept="image/*"
+                       class="w-full px-3.5 py-2 text-sm border border-gray-300 rounded-xl bg-gray-50 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition">
+                <p class="mt-1 text-[11px] text-gray-400">
+                    Biarkan kosong jika tidak ingin mengganti gambar. Maksimal 2048 KB.
+                </p>
+                @error('image')
+                    <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
+                @enderror
             </div>
 
             <!-- Tombol Aksi Sesuai Slide (Update) -->
