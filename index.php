@@ -37,7 +37,25 @@ require_once __DIR__ . '/Model/Chileorent.php';
 require_once __DIR__ . '/Controller/ChileorentController.php';
 
 // 2. Request Handling: Menangkap Parameter Request dari Pengguna
-// Dukungan Route API Langsung (Pertemuan 10: Task 03 & Pertemuan 11: Task 01 & Task 02)
+// Dukungan Clean RESTful URL (/api/login, /api/programs, /api/programs/{id}) untuk Sprint 11
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$trimmedPath = trim($requestPath, '/');
+
+if ($trimmedPath === 'api/login') {
+    require __DIR__ . '/api/login.php';
+    exit;
+}
+if ($trimmedPath === 'api/programs') {
+    require __DIR__ . '/api/programs.php';
+    exit;
+}
+if (preg_match('#^api/programs/([^/]+)$#', $trimmedPath, $matches)) {
+    $_GET['id'] = $matches[1];
+    require __DIR__ . '/api/programs.php';
+    exit;
+}
+
+// Dukungan Route API via Query Parameter (Pertemuan 10 & 11)
 if (isset($_GET['api'])) {
     if ($_GET['api'] === 'login') {
         require __DIR__ . '/api/login.php';

@@ -534,3 +534,31 @@ Mengintegrasikan seluruh Task 01–04 ke dalam **satu fitur yang sama (Program M
   - Validasi `required|image|max:2048` (menolak request tanpa file saat create, file non-gambar, dan ukuran > 2048 KB) dengan pesan error spesifik yang jelas di web form maupun JSON HTTP 422 pada [api/programs.php](api/programs.php).
 - **Task 04 (Display)**:
   - Menampilkan gambar program dari database melalui URL publik `storage/<path>` di [View/programs-crud.php](View/programs-crud.php) dan `asset('storage/' . $program->image)` di [index.blade.php](resources/views/programs/index.blade.php).
+
+
+---
+
+## 🌐 Sprint 11: Integrasi Frontend dengan REST API (CORS, Fetch API, CRUD & JWT)
+
+Menghubungkan frontend Chileorent ([programs.html](programs.html) & [programs-api.js](programs-api.js)) yang berjalan di `http://localhost:3000` dengan Backend Program API di `http://localhost:8000` dalam satu aplikasi terpadu.
+
+### 📂 Komponen Sprint 11:
+- **Task 01 · CORS**:
+  - [config/cors.php](config/cors.php) mengizinkan origin `http://localhost:3000` (dan `127.0.0.1:3000`, `localhost:8000`).
+  - [app/Helpers/CorsHelper.php](app/Helpers/CorsHelper.php) menerapkan header `Access-Control-Allow-Origin` & menangani preflight `OPTIONS` pada [api/login.php](api/login.php) dan [api/programs.php](api/programs.php).
+  - [router.php](router.php), [.htaccess](.htaccess), dan [index.php](index.php) mendukung clean RESTful endpoint `/api/login`, `/api/programs`, dan `/api/programs/{id}`.
+- **Task 02 · Consume Program API**:
+  - [programs-api.js](programs-api.js) memanggil `GET http://localhost:8000/api/programs` via Fetch API dan merender data JSON secara dinamis dengan `renderProgramList(data.data)` di [programs.html](programs.html).
+- **Task 03 · Connect CRUD to Frontend & JWT**:
+  - Login JWT (`POST /api/login`), Create (`POST /api/programs` + upload gambar), Read (`GET /api/programs` & `GET /api/programs/{id}`), Update (`PUT /api/programs/{id}`), dan Delete (`DELETE /api/programs/{id}`) terintegrasi penuh beserta penanganan respon sukses & error (`401`, `422`, CORS).
+
+### ▶️ Cara Menjalankan Dual-Origin (`localhost:3000` -> `localhost:8000`):
+1. **Terminal 1 (Backend API - Port 8000)**:
+   ```powershell
+   php -S localhost:8000 router.php
+   ```
+2. **Terminal 2 (Frontend - Port 3000)**:
+   ```powershell
+   python -m http.server 3000
+   ```
+3. Buka **`http://localhost:3000/programs.html`**, login dengan `user@example.com` / `password`, lalu uji Create, Read, Update, dan Delete langsung ke API `http://localhost:8000`.

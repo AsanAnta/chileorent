@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Program API Frontend (CORS, Fetch &amp; CRUD) - Chileorent</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- TOPBAR INDIKATOR SPRINT 11 -->
+    <aside class="bg-indigo-950 text-indigo-100 text-xs py-2 px-4 border-b border-indigo-800">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-600 font-mono text-[10px] font-bold text-white uppercase shadow-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                    SPRINT 11: FRONTEND &harr; REST API
+                </span>
+                <span>
+                    Origin Frontend: <code id="topbar-origin" class="text-amber-300 font-bold">detecting...</code>
+                    &rarr; Backend API: <code id="topbar-api-url" class="text-emerald-300 font-bold">http://localhost:8000</code>
+                </span>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] text-indigo-200">
+                <span id="cors-status-pill" class="px-2 py-0.5 rounded bg-gray-800 text-gray-300 font-mono">Menunggu Request...</span>
+                <a href="index.html" class="underline hover:text-white transition">&larr; Kembali ke Beranda</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- HEADER & NAVIGASI UTAMA CHILEORENT -->
+    <header id="header-utama" class="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 shrink-0">
+                <a href="index.html" class="text-2xl font-bold text-indigo-600 hover:text-indigo-700 transition whitespace-nowrap">
+                    <h1>Chileorent</h1>
+                </a>
+                <p class="hidden xl:block text-xs text-gray-500 border-l border-gray-300 pl-3 whitespace-nowrap">
+                    Frontend Program Management (Fetch API + CORS + JWT + CRUD)
+                </p>
+            </div>
+
+            <nav id="navigasi-utama" aria-label="Navigasi Utama" class="hidden md:flex items-center">
+                <ul class="flex items-center gap-2 lg:gap-4 text-sm font-medium text-gray-600">
+                    <li><a href="index.html" class="px-2 py-1 hover:text-indigo-600 transition whitespace-nowrap">Beranda</a></li>
+                    <li><a href="catalog.html" class="px-2 py-1 hover:text-indigo-600 transition whitespace-nowrap">Katalog Sewa</a></li>
+                    <li><a href="alih-fungsi.html" class="px-2 py-1 hover:text-indigo-600 transition whitespace-nowrap">Alih Fungsi Kostum</a></li>
+                    <li><a href="programs.html" aria-current="page" class="px-2 py-1 text-indigo-600 font-semibold border-b-2 border-indigo-600 whitespace-nowrap">Program API</a></li>
+                    <li><a href="dashboard-rental.html" class="px-2 py-1 hover:text-indigo-600 transition whitespace-nowrap">Dashboard Rental</a></li>
+                </ul>
+            </nav>
+
+            <div id="desktop-auth-actions" class="hidden md:flex items-center gap-2 shrink-0">
+                <a href="login.html" class="px-3 py-1.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100 transition whitespace-nowrap">Masuk</a>
+                <a href="register.html" class="px-3 py-1.5 text-sm font-medium text-white bg-gray-800 hover:bg-gray-900 rounded-lg transition whitespace-nowrap">Daftar Akun</a>
+            </div>
+
+            <div class="flex items-center gap-2 md:hidden">
+                <div id="mobile-compact-badge" class="flex items-center"></div>
+                <button type="button" id="mobile-menu-btn" aria-label="Buka Menu Navigasi" aria-expanded="false" aria-controls="mobile-dropdown-menu" class="p-2 text-gray-700 hover:text-indigo-600 hover:bg-gray-100 rounded-xl transition">
+                    <svg id="hamburger-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                    <svg id="hamburger-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-dropdown-menu" class="hidden md:hidden border-t border-gray-100 bg-white/95 backdrop-blur-md px-4 pt-3 pb-4 space-y-3 shadow-lg">
+            <nav aria-label="Navigasi Mobile">
+                <ul class="flex flex-col space-y-1 text-sm font-medium text-gray-700">
+                    <li><a href="index.html" class="block px-3 py-2 rounded-lg hover:bg-gray-100">Beranda</a></li>
+                    <li><a href="catalog.html" class="block px-3 py-2 rounded-lg hover:bg-gray-100">Katalog Sewa</a></li>
+                    <li><a href="alih-fungsi.html" class="block px-3 py-2 rounded-lg hover:bg-gray-100">Alih Fungsi Kostum</a></li>
+                    <li><a href="programs.html" aria-current="page" class="block px-3 py-2 rounded-lg bg-indigo-50 text-indigo-600 font-semibold">Program API</a></li>
+                    <li><a href="dashboard-rental.html" class="block px-3 py-2 rounded-lg hover:bg-gray-100">Dashboard Rental</a></li>
+                </ul>
+            </nav>
+            <div id="mobile-auth-actions" class="pt-2 border-t border-gray-100"></div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
+
+        <!-- BANNER INTEGRASI SPRINT 11 & PENGATURAN ENDPOINT -->
+        <section class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-100">
+                            Task 01: CORS Configured
+                        </span>
+                        <span class="text-[11px] font-bold text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-md border border-cyan-200">
+                            Task 02: Fetch GET /api/programs
+                        </span>
+                        <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+                            Task 03: Frontend CRUD + JWT
+                        </span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-gray-900 mt-2">
+                        Program Chileorent (Frontend Terhubung ke API)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-1">
+                        Seluruh daftar program di bawah diambil secara dinamis menggunakan <strong>Fetch API</strong> dengan proteksi <strong>JWT Bearer Token</strong> dan dukungan lintas-origin (<strong>CORS</strong>).
+                    </p>
+                </div>
+
+                <!-- Pengaturan URL Backend API -->
+                <div class="bg-gray-50 p-3.5 rounded-2xl border border-gray-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                    <div class="text-xs">
+                        <label for="api-base-url-input" class="block font-bold text-gray-600 text-[10px] uppercase tracking-wider mb-1">
+                            Backend API Base URL
+                        </label>
+                        <input type="url" id="api-base-url-input" value="http://localhost:8000"
+                               class="px-3 py-1.5 text-xs font-mono border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none w-56">
+                    </div>
+                    <div class="flex items-end gap-1.5 pt-2 sm:pt-4">
+                        <button type="button" onclick="applyBackendUrlAndReload()"
+                                class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                            Terapkan &amp; Muat
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL OTENTIKASI JWT (TARGET SPRINT 05: JWT DAPAT DIGUNAKAN) -->
+            <div id="jwt-auth-panel" class="rounded-2xl border p-4 sm:p-5 transition-all">
+                <!-- Diisi dinamis oleh renderJwtAuthPanel() -->
+            </div>
+        </section>
+
+        <!-- GLOBAL FEEDBACK ALERT (SUCCESS / ERROR RESPONSE HANDLING) -->
+        <div id="frontend-feedback-box" class="hidden rounded-2xl p-4 text-sm border shadow-sm flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2.5">
+                <span id="frontend-feedback-icon" class="text-lg leading-none mt-0.5">ℹ️</span>
+                <div>
+                    <p id="frontend-feedback-title" class="font-bold"></p>
+                    <p id="frontend-feedback-message" class="text-xs mt-0.5"></p>
+                </div>
+            </div>
+            <button type="button" onclick="hideFeedbackBanner()" class="font-bold opacity-70 hover:opacity-100">&times;</button>
+        </div>
+
+        <!-- GRID UTAMA: FORM CRUD (KIRI) + DAFTAR PROGRAM DINAMIS (KANAN) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- TASK 03: FORM CREATE & UPDATE PROGRAM TERHUBUNG KE API -->
+            <section class="lg:col-span-5 bg-white rounded-3xl p-6 border border-gray-200 shadow-sm space-y-5">
+                <div class="flex items-center justify-between border-b border-gray-100 pb-4">
+                    <div>
+                        <span id="form-mode-badge" class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+                            POST /api/programs (Create)
+                        </span>
+                        <h3 id="form-mode-title" class="text-xl font-black text-gray-900 mt-1.5">
+                            Tambah Program Baru
+                        </h3>
+                    </div>
+                    <button type="button" id="btn-cancel-edit" onclick="resetProgramForm()" class="hidden px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-600 hover:bg-gray-50 transition">
+                        Batal Edit
+                    </button>
+                </div>
+
+                <!-- Error Validasi Form -->
+                <div id="form-error-alert" class="hidden p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
+                    <p class="font-bold">Gagal memproses permintaan API:</p>
+                    <p id="form-error-text"></p>
+                </div>
+
+                <form id="program-crud-form" class="space-y-4">
+                    <input type="hidden" id="program-id" value="">
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="program-nama" class="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                Nama Program <span class="text-rose-500">*</span>
+                            </label>
+                            <span class="text-[11px] text-gray-400">Maks 100 karakter</span>
+                        </div>
+                        <input type="text" id="program-nama" name="nama" maxlength="100"
+                               placeholder="Contoh: Prioritas Kostum Furina Fontaine"
+                               class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label for="program-deskripsi" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                            Deskripsi Program <span class="text-rose-500">*</span>
+                        </label>
+                        <textarea id="program-deskripsi" name="deskripsi" rows="4"
+                                  placeholder="Jelaskan rincian program atau layanan Chileorent..."
+                                  class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="program-image" class="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                Gambar Program <span id="image-required-star" class="text-rose-500">*</span>
+                            </label>
+                            <span class="text-[11px] text-gray-400">JPG/PNG/GIF/WEBP &bull; Maks 2048 KB</span>
+                        </div>
+                        <input type="file" id="program-image" name="image" accept="image/*"
+                               onchange="previewUploadImage(this)"
+                               class="w-full px-3.5 py-2 text-sm border border-gray-300 bg-gray-50 rounded-xl file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition">
+                        <p id="image-helper-text" class="mt-1 text-[11px] text-gray-400">
+                            Wajib diisi saat membuat program baru (POST). Opsional saat memperbarui data (PUT).
+                        </p>
+
+                        <div id="form-image-preview-box" class="hidden mt-3 p-3 rounded-2xl bg-gray-50 border border-gray-200 flex items-center gap-3">
+                            <img id="form-image-preview" src="" alt="Preview" class="w-16 h-16 object-cover rounded-xl border border-gray-200">
+                            <div class="text-xs text-gray-600 min-w-0">
+                                <p id="form-image-preview-label" class="font-semibold text-gray-800 truncate">Preview Gambar</p>
+                                <p id="form-image-preview-meta" class="font-mono text-[11px] text-gray-400 truncate"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex items-center justify-end gap-2">
+                        <button type="submit" id="btn-submit-program"
+                                class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md transition flex items-center justify-center gap-2">
+                            <span id="btn-submit-label">Simpan via POST /api/programs</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- TASK 02 & TASK 03: DAFTAR PROGRAM DINAMIS DARI GET /api/programs -->
+            <section class="lg:col-span-7 bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="p-6 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-md border border-cyan-200">
+                            GET /api/programs &rarr; renderProgramList(data.data)
+                        </span>
+                        <h3 class="text-xl font-black text-gray-900 mt-1.5">
+                            Daftar Program dari API
+                        </h3>
+                    </div>
+
+                    <button type="button" onclick="loadProgramsFromApi()"
+                            class="px-3.5 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <span>↻</span> Muat Ulang (GET)
+                    </button>
+                </div>
+
+                <!-- Container Render Dinamis (Bukan Data Hard-code!) -->
+                <div id="program-list-container" class="divide-y divide-gray-100 min-h-[260px]">
+                    <div class="p-10 text-center text-sm text-gray-400">
+                        Memanggil <code>GET /api/programs</code>...
+                    </div>
+                </div>
+
+                <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+                    <span>Total program dimuat dari API: <strong id="program-total-count">0</strong></span>
+                    <span class="font-mono text-indigo-600">✓ Dinamis via Fetch API</span>
+                </div>
+            </section>
+        </div>
+
+        <!-- LIVE FETCH & CORS NETWORK LOG MONITOR -->
+        <section class="bg-gray-900 text-white rounded-3xl p-6 border border-gray-800 shadow-xl space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-gray-800">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono text-[10px] font-bold uppercase">
+                        CORS &amp; Network Inspector
+                    </span>
+                    <h3 class="text-lg font-black text-white mt-1">
+                        Log Komunikasi Frontend &rarr; Backend API
+                    </h3>
+                </div>
+                <button type="button" onclick="clearApiLog()" class="px-3 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-mono">
+                    Bersihkan Log
+                </button>
+            </div>
+            <div class="rounded-2xl bg-black/90 p-4 border border-gray-800 font-mono text-xs overflow-x-auto max-h-72">
+                <pre id="api-log-output" class="text-emerald-400 whitespace-pre-wrap">// Log request Fetch API (GET, POST, PUT, DELETE) akan muncul di sini...</pre>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-900 text-gray-400 py-6 border-t border-gray-800 text-xs text-center">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>&copy; 2026 Chileorent. Sprint 11 - Web Programming: Konfigurasi CORS, Konsumsi Program API &amp; CRUD Terintegrasi Frontend.</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="programs-api.js"></script>
+    <script>
+        let editingProgramId = null;
+        let currentEditingImagePath = null;
+
+        /**
+         * ======================================================================
+         * RENDER KARTU OTENTIKASI JWT (POST /api/login)
+         * ======================================================================
+         */
+        function renderJwtAuthPanel() {
+            const panel = document.getElementById('jwt-auth-panel');
+            const token = getJwtToken();
+            const user = getJwtUser();
+
+            if (token) {
+                panel.className = 'rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4';
+                panel.innerHTML = `
+                    <div class="space-y-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold uppercase">
+                                🔓 JWT Aktif
+                            </span>
+                            <span class="text-xs font-bold text-emerald-950">
+                                Terotentikasi sebagai ${escapeHtml(user?.name || user?.email || 'User')} (${escapeHtml(user?.email || '')})
+                            </span>
+                        </div>
+                        <p class="text-[11px] font-mono text-emerald-800 truncate">
+                            Authorization: Bearer ${escapeHtml(token.slice(0, 32))}...${escapeHtml(token.slice(-12))}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="handleJwtLogout()"
+                                class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold transition">
+                            Hapus Token / Logout
+                        </button>
+                    </div>
+                `;
+            } else {
+                panel.className = 'rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5 space-y-3';
+                panel.innerHTML = `
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-bold uppercase">
+                                    🔒 JWT Diperlukan (Protected API)
+                                </span>
+                                <span class="text-xs font-bold text-amber-950">Login ke POST /api/login untuk mengakses Program API</span>
+                            </div>
+                            <p class="text-xs text-amber-800 mt-1">
+                                Akun default: <code>user@example.com</code> / <code>password</code>
+                            </p>
+                        </div>
+                    </div>
+                    <form onsubmit="handleJwtLoginSubmit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                        <input type="email" id="jwt-login-email" value="user@example.com" required placeholder="Email"
+                               class="sm:col-span-5 px-3.5 py-2 text-xs border border-amber-300 rounded-xl bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <input type="password" id="jwt-login-password" value="password" required placeholder="Password"
+                               class="sm:col-span-4 px-3.5 py-2 text-xs border border-amber-300 rounded-xl bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <button type="submit" id="btn-jwt-login"
+                                class="sm:col-span-3 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                            Login &amp; Ambil JWT
+                        </button>
+                    </form>
+                `;
+            }
+        }
+
+        async function handleJwtLoginSubmit(event) {
+            event.preventDefault();
+            const email = document.getElementById('jwt-login-email').value.trim();
+            const password = document.getElementById('jwt-login-password').value;
+            const btn = document.getElementById('btn-jwt-login');
+
+            btn.disabled = true;
+            btn.textContent = 'Memproses...';
+
+            try {
+                await loginWithJwt(email, password);
+                renderJwtAuthPanel();
+                showFeedbackBanner('success', 'Login JWT Berhasil (HTTP 200)', 'Access token tersimpan. Mengambil daftar program dari API...');
+                await loadProgramsFromApi();
+            } catch (err) {
+                showFeedbackBanner('error', `Login Gagal (HTTP ${err.status || 'Error'})`, err.message);
+            } finally {
+                if (document.getElementById('btn-jwt-login')) {
+                    document.getElementById('btn-jwt-login').disabled = false;
+                    document.getElementById('btn-jwt-login').textContent = 'Login & Ambil JWT';
+                }
+            }
+        }
+
+        function handleJwtLogout() {
+            clearJwtSession();
+            renderJwtAuthPanel();
+            showFeedbackBanner('warning', 'Token JWT Dihapus', 'Request ke /api/programs sekarang akan mengembalikan 401 Unauthorized sesuai proteksi JWT.');
+            loadProgramsFromApi();
+        }
+
+        /**
+         * ======================================================================
+         * TASK 02: RENDER PROGRAM LIST SECARA DINAMIS (renderProgramList)
+         * Dipanggil oleh fetch('http://localhost:8000/api/programs')
+         * ======================================================================
+         */
+        window.renderProgramList = function renderProgramList(programs) {
+            const container = document.getElementById('program-list-container');
+            const totalEl = document.getElementById('program-total-count');
+            const baseUrl = getApiBaseUrl();
+
+            if (!Array.isArray(programs)) {
+                programs = [];
+            }
+
+            totalEl.textContent = `${programs.length} Program`;
+
+            if (programs.length === 0) {
+                container.innerHTML = `
+                    <div class="p-10 text-center text-gray-400 text-sm">
+                        <p class="text-3xl mb-2">📭</p>
+                        <p class="font-bold text-gray-700">Belum ada data program di database API.</p>
+                        <p class="text-xs mt-1">Gunakan form di sebelah kiri untuk menambahkan data via <code>POST /api/programs</code>.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = programs.map((item, idx) => {
+                const imgUrl = item.image ? `${baseUrl}/storage/${String(item.image).replace(/^\/+/, '')}` : '';
+                const imgBlock = imgUrl
+                    ? `<a href="${escapeHtml(imgUrl)}" target="_blank" class="shrink-0 block group">
+                           <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.nama)}"
+                                class="w-20 h-20 object-cover rounded-2xl border border-gray-200 shadow-sm group-hover:ring-2 group-hover:ring-indigo-500 transition">
+                       </a>`
+                    : `<div class="w-20 h-20 shrink-0 rounded-2xl bg-gray-100 border border-dashed border-gray-300 flex items-center justify-center text-[10px] text-gray-400 text-center px-2">
+                           Belum ada gambar
+                       </div>`;
+
+                return `
+                    <article class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-gray-50/80 transition">
+                        <div class="flex items-start gap-4 min-w-0">
+                            ${imgBlock}
+                            <div class="space-y-1 min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono text-[10px] font-bold">
+                                        #${escapeHtml(item.id)}
+                                    </span>
+                                    <span class="text-[11px] text-gray-400 font-mono">Urutan ${idx + 1}</span>
+                                </div>
+                                <h4 class="font-bold text-gray-900 text-sm sm:text-base break-words">
+                                    ${escapeHtml(item.nama)}
+                                </h4>
+                                <p class="text-xs text-gray-600 leading-relaxed break-words">
+                                    ${escapeHtml(item.deskripsi)}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                            <button type="button" onclick="startEditProgram(${Number(item.id)})"
+                                    class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+                                Edit
+                            </button>
+                            <button type="button" onclick="confirmDeleteProgram(${Number(item.id)}, '${escapeJsString(item.nama)}')"
+                                    class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition">
+                                Hapus
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        };
+
+        /**
+         * Memanggil Task 02: GET /api/programs
+         */
+        async function loadProgramsFromApi() {
+            const container = document.getElementById('program-list-container');
+            const corsPill = document.getElementById('cors-status-pill');
+            container.innerHTML = `<div class="p-10 text-center text-sm text-gray-400">Memuat data dari ${escapeHtml(getApiBaseUrl())}/api/programs ...</div>`;
+
+            try {
+                await fetchAndRenderPrograms();
+                corsPill.className = 'px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-mono font-bold';
+                corsPill.textContent = '✓ CORS & API OK (200)';
+            } catch (err) {
+                if (err.status === 401) {
+                    corsPill.className = 'px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono font-bold';
+                    corsPill.textContent = '✓ CORS OK · JWT Required (401)';
+                    container.innerHTML = `
+                        <div class="p-10 text-center space-y-3">
+                            <p class="text-3xl">🔐</p>
+                            <p class="font-bold text-gray-800 text-sm">Endpoint /api/programs Dilindungi JWT (${escapeHtml(err.message)})</p>
+                            <p class="text-xs text-gray-500 max-w-md mx-auto">
+                                Koneksi CORS berhasil mencapai server, namun API menolak request tanpa token yang valid (HTTP 401). Klik tombol <strong>Login &amp; Ambil JWT</strong> di atas untuk memuat data.
+                            </p>
+                        </div>
+                    `;
+                } else {
+                    corsPill.className = 'px-2.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 font-mono font-bold';
+                    corsPill.textContent = `✗ Error (${err.status || 'CORS'})`;
+                    container.innerHTML = `
+                        <div class="p-8 text-center space-y-2 text-rose-700">
+                            <p class="font-bold text-sm">Gagal Memuat Data API</p>
+                            <p class="text-xs">${escapeHtml(err.message)}</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        /**
+         * ======================================================================
+         * TASK 03: SUBMIT CREATE (POST) ATAU UPDATE (PUT) KE API
+         * ======================================================================
+         */
+        document.getElementById('program-crud-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            hideFormError();
+
+            const nama = document.getElementById('program-nama').value.trim();
+            const deskripsi = document.getElementById('program-deskripsi').value.trim();
+            const fileInput = document.getElementById('program-image');
+            const imageFile = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+            const btn = document.getElementById('btn-submit-program');
+            const btnLabel = document.getElementById('btn-submit-label');
+
+            btn.disabled = true;
+            btnLabel.textContent = 'Mengirim ke API...';
+
+            try {
+                if (editingProgramId) {
+                    const res = await updateProgramViaApi(editingProgramId, { nama, deskripsi, imageFile });
+                    showFeedbackBanner('success', 'Program Diperbarui (PUT /api/programs/' + editingProgramId + ')', res.message || 'Data berhasil diperbarui di backend.');
+                    resetProgramForm();
+                } else {
+                    const formData = new FormData();
+                    formData.append('nama', nama);
+                    formData.append('deskripsi', deskripsi);
+                    if (imageFile) {
+                        formData.append('image', imageFile);
+                    }
+                    const res = await createProgramViaApi(formData);
+                    showFeedbackBanner('success', 'Program Ditambahkan (POST /api/programs)', `Program '${res.data?.nama || nama}' berhasil disimpan ke database.`);
+                    resetProgramForm();
+                }
+
+                await loadProgramsFromApi();
+            } catch (err) {
+                showFormError(err.message);
+                showFeedbackBanner('error', `Operasi Gagal (HTTP ${err.status || 'Error'})`, err.message);
+            } finally {
+                btn.disabled = false;
+                btnLabel.textContent = editingProgramId
+                    ? `Update via PUT /api/programs/${editingProgramId}`
+                    : 'Simpan via POST /api/programs';
+            }
+        });
+
+        /**
+         * Memuat satu data dari GET /api/programs/{id} ke Form Edit
+         */
+        async function startEditProgram(id) {
+            hideFormError();
+            try {
+                const res = await fetchSingleProgram(id);
+                const item = res.data;
+                if (!item) return;
+
+                editingProgramId = item.id;
+                currentEditingImagePath = item.image || null;
+
+                document.getElementById('program-id').value = item.id;
+                document.getElementById('program-nama').value = item.nama || '';
+                document.getElementById('program-deskripsi').value = item.deskripsi || '';
+                document.getElementById('program-image').value = '';
+
+                document.getElementById('form-mode-badge').className = 'text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200';
+                document.getElementById('form-mode-badge').textContent = `PUT /api/programs/${item.id} (Update)`;
+                document.getElementById('form-mode-title').textContent = `Edit Program #${item.id}`;
+                document.getElementById('btn-submit-label').textContent = `Update via PUT /api/programs/${item.id}`;
+                document.getElementById('btn-cancel-edit').classList.remove('hidden');
+                document.getElementById('image-required-star').classList.add('hidden');
+
+                const previewBox = document.getElementById('form-image-preview-box');
+                const previewImg = document.getElementById('form-image-preview');
+                if (item.image) {
+                    previewImg.src = `${getApiBaseUrl()}/storage/${String(item.image).replace(/^\/+/, '')}`;
+                    document.getElementById('form-image-preview-label').textContent = 'Gambar tersimpan di backend';
+                    document.getElementById('form-image-preview-meta').textContent = item.image;
+                    previewBox.classList.remove('hidden');
+                } else {
+                    previewBox.classList.add('hidden');
+                }
+
+                window.scrollTo({ top: document.getElementById('program-crud-form').offsetTop - 120, behavior: 'smooth' });
+            } catch (err) {
+                showFeedbackBanner('error', `Gagal Mengambil Detail (HTTP ${err.status || 'Error'})`, err.message);
+            }
+        }
+
+        function resetProgramForm() {
+            editingProgramId = null;
+            currentEditingImagePath = null;
+            document.getElementById('program-crud-form').reset();
+            document.getElementById('program-id').value = '';
+            document.getElementById('form-mode-badge').className = 'text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200';
+            document.getElementById('form-mode-badge').textContent = 'POST /api/programs (Create)';
+            document.getElementById('form-mode-title').textContent = 'Tambah Program Baru';
+            document.getElementById('btn-submit-label').textContent = 'Simpan via POST /api/programs';
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+            document.getElementById('image-required-star').classList.remove('hidden');
+            document.getElementById('form-image-preview-box').classList.add('hidden');
+            hideFormError();
+        }
+
+        /**
+         * Menghapus program via DELETE /api/programs/{id}
+         */
+        async function confirmDeleteProgram(id, nama) {
+            if (!confirm(`Hapus program '${nama}' (#${id}) melalui DELETE /api/programs/${id}?`)) {
+                return;
+            }
+            try {
+                const res = await deleteProgramViaApi(id);
+                showFeedbackBanner('success', `Program Dihapus (DELETE /api/programs/${id})`, res.message || 'Data berhasil dihapus.');
+                if (String(editingProgramId) === String(id)) {
+                    resetProgramForm();
+                }
+                await loadProgramsFromApi();
+            } catch (err) {
+                showFeedbackBanner('error', `Gagal Menghapus (HTTP ${err.status || 'Error'})`, err.message);
+            }
+        }
+
+        function previewUploadImage(input) {
+            const box = document.getElementById('form-image-preview-box');
+            const img = document.getElementById('form-image-preview');
+            const label = document.getElementById('form-image-preview-label');
+            const meta = document.getElementById('form-image-preview-meta');
+
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                label.textContent = file.name;
+                meta.textContent = `${(file.size / 1024).toFixed(1)} KB · ${file.type || 'unknown'}`;
+
+                if (file.type && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        img.src = e.target.result;
+                        img.classList.remove('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    img.classList.add('hidden');
+                }
+                box.classList.remove('hidden');
+            } else if (!currentEditingImagePath) {
+                box.classList.add('hidden');
+            }
+        }
+
+        function applyBackendUrlAndReload() {
+            const input = document.getElementById('api-base-url-input');
+            const active = setApiBaseUrl(input.value);
+            input.value = active;
+            document.getElementById('topbar-api-url').textContent = active;
+            loadProgramsFromApi();
+        }
+
+        function showFeedbackBanner(type, title, message) {
+            const box = document.getElementById('frontend-feedback-box');
+            const icon = document.getElementById('frontend-feedback-icon');
+            document.getElementById('frontend-feedback-title').textContent = title;
+            document.getElementById('frontend-feedback-message').textContent = message;
+
+            const styles = {
+                success: 'rounded-2xl p-4 text-sm border shadow-sm flex items-start justify-between gap-3 bg-emerald-50 border-emerald-200 text-emerald-900',
+                warning: 'rounded-2xl p-4 text-sm border shadow-sm flex items-start justify-between gap-3 bg-amber-50 border-amber-200 text-amber-900',
+                error: 'rounded-2xl p-4 text-sm border shadow-sm flex items-start justify-between gap-3 bg-rose-50 border-rose-200 text-rose-900'
+            };
+            const icons = { success: '✅', warning: '⚠️', error: '❌' };
+
+            box.className = styles[type] || styles.success;
+            icon.textContent = icons[type] || 'ℹ️';
+        }
+
+        function hideFeedbackBanner() {
+            document.getElementById('frontend-feedback-box').classList.add('hidden');
+        }
+
+        function showFormError(msg) {
+            const alertBox = document.getElementById('form-error-alert');
+            document.getElementById('form-error-text').textContent = msg;
+            alertBox.classList.remove('hidden');
+        }
+
+        function hideFormError() {
+            document.getElementById('form-error-alert').classList.add('hidden');
+        }
+
+        const apiLogLines = [];
+        window.onProgramApiLog = function (entry) {
+            const logEl = document.getElementById('api-log-output');
+            const headerLine = `[${new Date().toLocaleTimeString('id-ID')}] ${entry.method} ${entry.url} | Origin: ${entry.origin} | Status: ${entry.status} (${entry.duration} ms)`;
+            const bodyPreview = JSON.stringify(entry.payload, null, 2);
+            apiLogLines.unshift(`${headerLine}\n${bodyPreview}\n${'-'.repeat(68)}`);
+            if (apiLogLines.length > 8) apiLogLines.length = 8;
+            logEl.textContent = apiLogLines.join('\n');
+        };
+
+        function clearApiLog() {
+            apiLogLines.length = 0;
+            document.getElementById('api-log-output').textContent = '// Log dibersihkan.';
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeJsString(value) {
+            return String(value ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('topbar-origin').textContent = window.location.origin;
+            const activeUrl = getApiBaseUrl();
+            document.getElementById('api-base-url-input').value = activeUrl;
+            document.getElementById('topbar-api-url').textContent = activeUrl;
+
+            renderJwtAuthPanel();
+            loadProgramsFromApi();
+        });
+    </script>
+</body>
+</html>

@@ -22,21 +22,17 @@
  * ==============================================================================
  */
 
+require_once __DIR__ . '/../app/Helpers/CorsHelper.php';
+require_once __DIR__ . '/../app/Helpers/JwtHelper.php';
+use App\Helpers\CorsHelper;
+use App\Helpers\JwtHelper;
+
 if (!headers_sent()) {
     header('Content-Type: application/json; charset=UTF-8');
-    header('Access-Control-Allow-Origin: *');
-    header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
 }
 
-// Handle preflight OPTIONS request
-if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit;
-}
-
-require_once __DIR__ . '/../app/Helpers/JwtHelper.php';
-use App\Helpers\JwtHelper;
+// Terapkan konfigurasi CORS (config/cors.php) & tangani preflight OPTIONS
+CorsHelper::handle();
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
